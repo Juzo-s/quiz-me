@@ -38,7 +38,7 @@ export const DEMO_THEMES: QuizTheme[] = [
     id: "th-naruto", slug: "naruto", categoryId: "cat-anime", name: "Naruto",
     shortDescription: "Ninjas, villages cachés et jutsus.",
     description: "Villages, clans et techniques ninjas du manga de Masashi Kishimoto.",
-    visual: { hue: 28, icon: "Leaf", pattern: "diagonal" }, status: "published", isFeatured: false, popularity: 91, createdAt: "2026-09-15", modes,
+    visual: { hue: 28, icon: "Leaf", pattern: "diagonal", imageUrl: "/covers/naruto.webp", imagePosition: "70% 65%" }, status: "published", isFeatured: false, popularity: 91, createdAt: "2026-09-15", modes,
   },
   {
     id: "th-pokemon", slug: "pokemon", categoryId: "cat-gaming", name: "Pokémon",

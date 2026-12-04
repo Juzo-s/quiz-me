@@ -7,6 +7,7 @@
 - Basketball (nouveau thème, catégorie Sport) : 201 questions (49 faciles, 65 moyennes, 63 difficiles, 24 expertes).
 - Jujutsu Kaisen : 200 questions (47 faciles, 76 moyennes, 54 difficiles, 23 expertes).
 - Naruto : 197 questions (49 faciles, 77 moyennes, 49 difficiles, 22 expertes).
+- One Piece : 206 questions (42 faciles, 86 moyennes, 57 difficiles, 21 expertes).
 - Covers image pour les thèmes : `visual.imageUrl` (fichier dans `public/covers/`) et `visual.imagePosition` pour le cadrage du bandeau. Sans image, la cover générée reste affichée.
 ### Modifié
 - Tests de la banque : au moins 16 questions par thème, toutes les difficultés présentes, répartition équilibrée sur les thèmes complets.

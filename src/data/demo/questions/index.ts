@@ -3,6 +3,7 @@ import { buildQuestions, d } from "./build";
 import { BASKETBALL_QUESTIONS } from "./themes/basketball";
 import { JJK_QUESTIONS } from "./themes/jujutsu-kaisen";
 import { NARUTO_QUESTIONS } from "./themes/naruto";
+import { ONE_PIECE_QUESTIONS } from "./themes/one-piece";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
 import { POKEMON_QUESTIONS } from "./themes/pokemon";
 
@@ -19,24 +20,7 @@ const E = d("E"), M = d("M"), H = d("H"), X = d("X");
 export const DEMO_QUESTIONS: Question[] = [
   ...JJK_QUESTIONS,
 
-  ...buildQuestions("th-onepiece", "Manga One Piece, Eiichiro Oda (Shūeisha, depuis 1997)", [
-    [E, "Quel est le rêve de Monkey D. Luffy ?", "Devenir le Roi des Pirates", ["Devenir amiral de la Marine", "Trouver All Blue", "Devenir le meilleur sabreur"]],
-    [E, "Au début de la série, quel pouvoir le fruit du démon de Luffy lui donne-t-il ?", "Un corps élastique comme du caoutchouc", ["Le contrôle du feu", "La capacité de découper son corps", "L'invisibilité"]],
-    [E, "Quel membre de l'équipage combat avec trois sabres ?", "Roronoa Zoro", ["Sanji", "Usopp", "Brook"]],
-    [E, "Quel est le rôle de Sanji à bord ?", "Cuisinier", ["Navigateur", "Médecin", "Charpentier"]],
-    [M, "Quel membre de l'équipage est un renne médecin ?", "Tony Tony Chopper", ["Franky", "Jinbe", "Brook"]],
-    [M, "Comment s'appelle le premier navire de l'équipage de Luffy ?", "Le Vogue Merry", ["Le Thousand Sunny", "Le Red Force", "Le Moby Dick"]],
-    [M, "Qui a confié son chapeau de paille à Luffy ?", "Shanks", ["Gol D. Roger", "Monkey D. Garp", "Portgas D. Ace"]],
-    [M, "Quelle navigatrice de l'équipage rêve de dessiner une carte du monde ?", "Nami", ["Nico Robin", "Nefertari Vivi", "Boa Hancock"]],
-    [M, "Comment s'appelle l'ancien Roi des Pirates ?", "Gol D. Roger", ["Edward Newgate", "Monkey D. Dragon", "Silvers Rayleigh"]],
-    [M, "Quel membre de l'équipage est archéologue ?", "Nico Robin", ["Nami", "Usopp", "Franky"]],
-    [H, "Quel fruit du démon Portgas D. Ace avait-il mangé ?", "Le Mera Mera no Mi", ["Le Hie Hie no Mi", "Le Magu Magu no Mi", "Le Goro Goro no Mi"]],
-    [H, "Dans quelle mer Luffy a-t-il grandi ?", "East Blue", ["North Blue", "West Blue", "South Blue"]],
-    [H, "Comment s'appelle le deuxième navire de l'équipage, construit par Franky ?", "Le Thousand Sunny", ["L'Oro Jackson", "Le Red Force", "Le Polar Tang"]],
-    [H, "Quelle prison sous-marine Luffy infiltre-t-il pour tenter de sauver Ace ?", "Impel Down", ["Enies Lobby", "Marineford", "Punk Hazard"]],
-    [X, "En quelle année le premier chapitre de One Piece a-t-il été publié ?", "1997", ["1995", "1999", "2001"]],
-    [X, "Comment s'appelle le grand sabre noir de Dracule Mihawk ?", "Yoru", ["Shusui", "Wado Ichimonji", "Enma"]],
-  ]),
+  ...ONE_PIECE_QUESTIONS,
 
   ...NARUTO_QUESTIONS,
 
