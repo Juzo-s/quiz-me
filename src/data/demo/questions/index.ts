@@ -13,6 +13,7 @@ import { VALORANT_QUESTIONS } from "./themes/valorant";
 import { VOITURE_QUESTIONS } from "./themes/voiture";
 import { CINEMA_QUESTIONS } from "./themes/cinema";
 import { RAP_FR_QUESTIONS } from "./themes/rap-fr";
+import { MUSIQUE_QUESTIONS } from "./themes/musique";
 
 /**
  * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
@@ -62,6 +63,7 @@ export const DEMO_QUESTIONS: Question[] = [
   ...VOITURE_QUESTIONS,
   ...CINEMA_QUESTIONS,
   ...RAP_FR_QUESTIONS,
+  ...MUSIQUE_QUESTIONS,
 
   ...buildQuestions("th-egypte", "Encyclopædia Universalis et musée du Louvre, département des Antiquités égyptiennes", [
     [E, "Quel fleuve traverse l'Égypte du sud au nord ?", "Le Nil", ["L'Euphrate", "Le Tigre", "Le Jourdain"]],

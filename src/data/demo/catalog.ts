@@ -95,6 +95,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 260, icon: "Music", pattern: "dots", imageUrl: "/covers/rap-fr.webp", imagePosition: "50% 60%" }, status: "published", isFeatured: false, popularity: 87, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-musique", slug: "musique", categoryId: "cat-musique", name: "Musique",
+    shortDescription: "Instruments, classique, pop et chanson.",
+    description: "Solfège, instruments, compositeurs classiques, pop, rock, jazz et chanson française.",
+    visual: { hue: 290, icon: "Music", pattern: "waves", imageUrl: "/covers/musique.webp", imagePosition: "50% 40%" }, status: "published", isFeatured: false, popularity: 82, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",
