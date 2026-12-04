@@ -32,7 +32,7 @@ export const DEMO_THEMES: QuizTheme[] = [
     id: "th-onepiece", slug: "one-piece", categoryId: "cat-anime", name: "One Piece",
     shortDescription: "Pirates, fruits du démon et Grand Line.",
     description: "Équipages, fruits du démon et îles légendaires de la saga d'Eiichiro Oda.",
-    visual: { hue: 12, icon: "Anchor", pattern: "waves" }, status: "published", isFeatured: true, popularity: 96, createdAt: "2026-10-02", modes,
+    visual: { hue: 12, icon: "Anchor", pattern: "waves", imageUrl: "/covers/one-piece.webp", imagePosition: "50% 22%" }, status: "published", isFeatured: true, popularity: 96, createdAt: "2026-10-02", modes,
   },
   {
     id: "th-naruto", slug: "naruto", categoryId: "cat-anime", name: "Naruto",
