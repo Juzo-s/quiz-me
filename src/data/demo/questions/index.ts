@@ -1,6 +1,7 @@
 import type { Question } from "@/lib/types";
 import { buildQuestions, d } from "./build";
 import { BASKETBALL_QUESTIONS } from "./themes/basketball";
+import { JJK_QUESTIONS } from "./themes/jujutsu-kaisen";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
 import { POKEMON_QUESTIONS } from "./themes/pokemon";
 
@@ -15,24 +16,7 @@ import { POKEMON_QUESTIONS } from "./themes/pokemon";
 const E = d("E"), M = d("M"), H = d("H"), X = d("X");
 
 export const DEMO_QUESTIONS: Question[] = [
-  ...buildQuestions("th-jjk", "Manga Jujutsu Kaisen, Gege Akutami (Shūeisha, 2018-2024)", [
-    [E, "Qui est l'auteur du manga Jujutsu Kaisen ?", "Gege Akutami", ["Eiichiro Oda", "Masashi Kishimoto", "Tite Kubo"]],
-    [E, "Comment s'appelle le protagoniste de Jujutsu Kaisen ?", "Yuji Itadori", ["Megumi Fushiguro", "Yuta Okkotsu", "Satoru Gojo"]],
-    [E, "Quel fléau Yuji accueille-t-il en lui après avoir avalé un doigt maudit ?", "Ryomen Sukuna", ["Mahito", "Jogo", "Hanami"]],
-    [E, "Quel professeur aux yeux bandés est considéré comme l'exorciste le plus fort ?", "Satoru Gojo", ["Kento Nanami", "Masamichi Yaga", "Suguru Geto"]],
-    [M, "Dans quelle ville se trouve l'école d'exorcisme où étudie Yuji ?", "Tokyo", ["Kyoto", "Osaka", "Sendai"]],
-    [M, "Quelle technique héréditaire Megumi Fushiguro utilise-t-il ?", "La technique des Dix Ombres", ["L'Infini", "La manipulation du sang", "La parole maudite"]],
-    [M, "Quelles armes Nobara Kugisaki utilise-t-elle ?", "Un marteau et des clous", ["Un katana", "Un arc et des flèches", "Une lance"]],
-    [M, "Combien de doigts de Sukuna existe-t-il au total ?", "20", ["10", "12", "8"]],
-    [M, "Quelle technique de Gojo ralentit indéfiniment tout ce qui s'approche de lui ?", "L'Infini", ["Le Ratio", "Le Boogie Woogie", "La Construction"]],
-    [M, "À quel grand clan d'exorcistes la famille paternelle de Megumi appartient-elle ?", "Le clan Zen'in", ["Le clan Gojo", "Le clan Kamo", "Le clan Inumaki"], "Son père, Toji Fushiguro, est né Toji Zen'in."],
-    [H, "Quel élève ne s'exprime qu'avec des noms d'ingrédients d'onigiri pour éviter de lancer sa parole maudite ?", "Toge Inumaki", ["Panda", "Yuta Okkotsu", "Aoi Todo"]],
-    [H, "Quelle technique de Kento Nanami crée un point faible en divisant sa cible selon une proportion ?", "Le Ratio 7:3", ["Le Boogie Woogie", "La Transfiguration", "La Construction"]],
-    [H, "Quel personnage échange les positions de deux cibles en frappant dans ses mains ?", "Aoi Todo", ["Kokichi Muta", "Noritoshi Kamo", "Kasumi Miwa"]],
-    [H, "Quel fléau peut remodeler l'âme et le corps de ceux qu'il touche ?", "Mahito", ["Jogo", "Hanami", "Dagon"]],
-    [X, "En quelle année la publication du manga Jujutsu Kaisen s'est-elle terminée ?", "2024", ["2022", "2023", "2025"]],
-    [X, "Quel esprit maudit est lié à Yuta Okkotsu dans le préquel ?", "Rika Orimoto", ["Hanami", "Choso", "Junpei Yoshino"]],
-  ]),
+  ...JJK_QUESTIONS,
 
   ...buildQuestions("th-onepiece", "Manga One Piece, Eiichiro Oda (Shūeisha, depuis 1997)", [
     [E, "Quel est le rêve de Monkey D. Luffy ?", "Devenir le Roi des Pirates", ["Devenir amiral de la Marine", "Trouver All Blue", "Devenir le meilleur sabreur"]],

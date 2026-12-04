@@ -26,7 +26,7 @@ export const DEMO_THEMES: QuizTheme[] = [
     id: "th-jjk", slug: "jujutsu-kaisen", categoryId: "cat-anime", name: "Jujutsu Kaisen",
     shortDescription: "Exorcistes, fléaux et techniques occultes.",
     description: "Teste tes connaissances sur l'univers du manga de Gege Akutami : personnages, techniques, clans et grands arcs.",
-    visual: { hue: 262, icon: "Hand", pattern: "rings" }, status: "published", isFeatured: true, popularity: 98, createdAt: "2026-11-28", modes,
+    visual: { hue: 262, icon: "Hand", pattern: "rings", imageUrl: "/covers/jujutsu-kaisen.webp", imagePosition: "50% 80%" }, status: "published", isFeatured: true, popularity: 98, createdAt: "2026-11-28", modes,
   },
   {
     id: "th-onepiece", slug: "one-piece", categoryId: "cat-anime", name: "One Piece",
