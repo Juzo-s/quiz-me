@@ -66,9 +66,15 @@ export const DEMO_THEMES: QuizTheme[] = [
   },
   {
     id: "th-lol", slug: "league-of-legends", categoryId: "cat-gaming", name: "League of Legends",
-    shortDescription: "Champions, carte et e-sport.",
+    shortDescription: "Champions, carte et Arcane.",
     description: "La Faille de l'invocateur, les champions de Runeterra et la série Arcane.",
     visual: { hue: 205, icon: "Swords", pattern: "hex", imageUrl: "/covers/league-of-legends.webp", imagePosition: "50% 40%" }, status: "published", isFeatured: false, popularity: 86, createdAt: "2026-11-30", modes,
+  },
+  {
+    id: "th-valorant", slug: "valorant", categoryId: "cat-gaming", name: "Valorant",
+    shortDescription: "Agents, cartes et armes.",
+    description: "Agents, capacités, cartes, armes et lore du FPS tactique de Riot Games.",
+    visual: { hue: 352, icon: "Swords", pattern: "diagonal", imageUrl: "/covers/valorant.webp", imagePosition: "40% 30%" }, status: "published", isFeatured: false, popularity: 85, createdAt: "2026-12-05", modes,
   },
   {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",

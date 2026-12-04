@@ -9,6 +9,7 @@ import { DRAGON_BALL_QUESTIONS } from "./themes/dragon-ball";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
 import { POKEMON_QUESTIONS } from "./themes/pokemon";
 import { LOL_QUESTIONS } from "./themes/league-of-legends";
+import { VALORANT_QUESTIONS } from "./themes/valorant";
 
 /**
  * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
@@ -51,6 +52,7 @@ export const DEMO_QUESTIONS: Question[] = [
   ]),
 
   ...LOL_QUESTIONS,
+  ...VALORANT_QUESTIONS,
 
   ...FOOTBALL_QUESTIONS,
   ...BASKETBALL_QUESTIONS,

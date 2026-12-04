@@ -11,6 +11,7 @@
 - Bleach (nouveau thème, Anime & Manga) : 191 questions (43 faciles, 72 moyennes, 53 difficiles, 23 expertes), avec cover.
 - Dragon Ball (nouveau thème, Anime & Manga) : 205 questions (44 faciles, 83 moyennes, 53 difficiles, 25 expertes), avec cover.
 - League of Legends : 202 questions (35 faciles, 98 moyennes, 50 difficiles, 19 expertes), avec cover. L'e-sport LoL aura son propre thème.
+- Valorant (nouveau thème, Gaming) : 200 questions (38 faciles, 95 moyennes, 51 difficiles, 16 expertes), avec cover.
 - Covers image pour les thèmes : `visual.imageUrl` (fichier dans `public/covers/`) et `visual.imagePosition` pour le cadrage du bandeau. Sans image, la cover générée reste affichée.
 ### Modifié
 - Tests de la banque : au moins 16 questions par thème, toutes les difficultés présentes, répartition équilibrée sur les thèmes complets.
