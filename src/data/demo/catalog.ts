@@ -83,6 +83,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 220, icon: "Car", pattern: "diagonal", imageUrl: "/covers/voiture.webp", imagePosition: "70% 55%" }, status: "published", isFeatured: false, popularity: 80, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-cinema", slug: "cinematographie", categoryId: "cat-cinema", name: "Cinématographie",
+    shortDescription: "Films, réalisateurs et Oscars.",
+    description: "Grands films, réalisateurs, acteurs, récompenses et technique du cinéma, d'hier à aujourd'hui.",
+    visual: { hue: 225, icon: "Clapperboard", pattern: "grid", imageUrl: "/covers/cinematographie.webp", imagePosition: "30% 50%" }, status: "published", isFeatured: false, popularity: 83, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",

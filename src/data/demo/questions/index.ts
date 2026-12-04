@@ -11,6 +11,7 @@ import { POKEMON_QUESTIONS } from "./themes/pokemon";
 import { LOL_QUESTIONS } from "./themes/league-of-legends";
 import { VALORANT_QUESTIONS } from "./themes/valorant";
 import { VOITURE_QUESTIONS } from "./themes/voiture";
+import { CINEMA_QUESTIONS } from "./themes/cinema";
 
 /**
  * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
@@ -58,6 +59,7 @@ export const DEMO_QUESTIONS: Question[] = [
   ...FOOTBALL_QUESTIONS,
   ...BASKETBALL_QUESTIONS,
   ...VOITURE_QUESTIONS,
+  ...CINEMA_QUESTIONS,
 
   ...buildQuestions("th-egypte", "Encyclopædia Universalis et musée du Louvre, département des Antiquités égyptiennes", [
     [E, "Quel fleuve traverse l'Égypte du sud au nord ?", "Le Nil", ["L'Euphrate", "Le Tigre", "Le Jourdain"]],
