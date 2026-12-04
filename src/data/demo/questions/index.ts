@@ -2,6 +2,7 @@ import type { Question } from "@/lib/types";
 import { buildQuestions, d } from "./build";
 import { BASKETBALL_QUESTIONS } from "./themes/basketball";
 import { JJK_QUESTIONS } from "./themes/jujutsu-kaisen";
+import { NARUTO_QUESTIONS } from "./themes/naruto";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
 import { POKEMON_QUESTIONS } from "./themes/pokemon";
 
@@ -37,24 +38,7 @@ export const DEMO_QUESTIONS: Question[] = [
     [X, "Comment s'appelle le grand sabre noir de Dracule Mihawk ?", "Yoru", ["Shusui", "Wado Ichimonji", "Enma"]],
   ]),
 
-  ...buildQuestions("th-naruto", "Manga Naruto, Masashi Kishimoto (Shūeisha, 1999-2014)", [
-    [E, "Quel démon est scellé dans le corps de Naruto ?", "Kyûbi, le renard à neuf queues", ["Shukaku, le tanuki à une queue", "Hachibi, le bœuf-pieuvre", "Gobi, le cheval-dauphin"]],
-    [E, "Dans quel village vit Naruto ?", "Konoha, le village caché de la Feuille", ["Suna, le village caché du Sable", "Kiri, le village caché de la Brume", "Kumo, le village caché des Nuages"]],
-    [E, "Quel titre Naruto rêve-t-il d'obtenir ?", "Hokage", ["Kazekage", "Mizukage", "Raikage"]],
-    [E, "Qui est le professeur de l'équipe 7 ?", "Kakashi Hatake", ["Iruka Umino", "Jiraiya", "Asuma Sarutobi"]],
-    [M, "À quel clan Sasuke appartient-il ?", "Uchiha", ["Hyûga", "Senju", "Uzumaki"]],
-    [M, "Quelle technique Jiraiya enseigne-t-il à Naruto ?", "Le Rasengan", ["Le Chidori", "L'Amaterasu", "Le Kamui"]],
-    [M, "Quel pouvoir oculaire héréditaire possèdent les membres du clan Hyûga ?", "Le Byakugan", ["Le Sharingan", "Le Rinnegan", "Le Tenseigan"]],
-    [M, "Quel Hokage a scellé le démon renard dans Naruto à sa naissance ?", "Minato Namikaze, le Quatrième", ["Hiruzen Sarutobi, le Troisième", "Hashirama Senju, le Premier", "Tobirama Senju, le Deuxième"]],
-    [M, "Quel ninja du village du Sable est l'hôte de Shukaku ?", "Gaara", ["Kankurô", "Temari", "Baki"]],
-    [M, "Qui enseigne le ninjutsu médical à Sakura ?", "Tsunade", ["Shizune", "Kurenai Yûhi", "Anko Mitarashi"]],
-    [H, "Combien de queues possède Shukaku ?", "Une", ["Deux", "Trois", "Cinq"]],
-    [H, "Quelle organisation traque les hôtes des démons à queues ?", "L'Akatsuki", ["La Racine", "L'Anbu", "Les Sept Épéistes"]],
-    [H, "Qui est le frère aîné de Sasuke ?", "Itachi Uchiha", ["Obito Uchiha", "Shisui Uchiha", "Madara Uchiha"]],
-    [H, "Qui fut le premier Hokage de Konoha ?", "Hashirama Senju", ["Tobirama Senju", "Hiruzen Sarutobi", "Madara Uchiha"]],
-    [X, "En quelle année la publication du manga Naruto s'est-elle terminée ?", "2014", ["2010", "2012", "2016"]],
-    [X, "Quel est le nom du grand crapaud chef que Jiraiya et Naruto invoquent ?", "Gamabunta", ["Manda", "Katsuyu", "Enma"]],
-  ]),
+  ...NARUTO_QUESTIONS,
 
   ...POKEMON_QUESTIONS,
 
