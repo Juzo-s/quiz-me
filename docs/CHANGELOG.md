@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.1 — 2026-12-04 — Contenu : thèmes complets
+### Ajouté
+- Football : 279 questions (65 faciles, 111 moyennes, 74 difficiles, 29 expertes), dans `src/data/demo/questions/themes/football.ts`. Les 16 questions d'origine gardent leurs identifiants.
+- Pokémon : 219 questions (50 faciles, 72 moyennes, 72 difficiles, 25 expertes), noms français officiels.
+- Basketball (nouveau thème, catégorie Sport) : 201 questions (49 faciles, 65 moyennes, 63 difficiles, 24 expertes).
+- Jujutsu Kaisen : 200 questions (47 faciles, 76 moyennes, 54 difficiles, 23 expertes).
+- Naruto : 197 questions (49 faciles, 77 moyennes, 49 difficiles, 22 expertes).
+- One Piece : 206 questions (42 faciles, 86 moyennes, 57 difficiles, 21 expertes).
+- Bleach (nouveau thème, Anime & Manga) : 191 questions (43 faciles, 72 moyennes, 53 difficiles, 23 expertes), avec cover.
+- Dragon Ball (nouveau thème, Anime & Manga) : 205 questions (44 faciles, 83 moyennes, 53 difficiles, 25 expertes), avec cover.
+- League of Legends : 202 questions (35 faciles, 98 moyennes, 50 difficiles, 19 expertes), avec cover. L'e-sport LoL aura son propre thème.
+- Valorant (nouveau thème, Gaming) : 200 questions (38 faciles, 95 moyennes, 51 difficiles, 16 expertes), avec cover.
+- Voiture (nouveau thème, Technologie) : 197 questions (51 faciles, 79 moyennes, 50 difficiles, 17 expertes), avec cover.
+- Cinématographie (nouveau thème, Cinéma & Séries) : 200 questions (38 faciles, 97 moyennes, 49 difficiles, 16 expertes), avec cover.
+- RAP FR (nouveau thème, Musique) : 200 questions (38 faciles, 88 moyennes, 56 difficiles, 18 expertes), avec cover. Aucune parole citée.
+- Musique (nouveau thème, Musique) : 210 questions (53 faciles, 92 moyennes, 48 difficiles, 17 expertes), avec cover. Aucune parole citée.
+- Géographie : 203 questions (40 faciles, 91 moyennes, 54 difficiles, 18 expertes). Cover à venir.
+- Histoire (nouveau thème, Histoire) : 200 questions (41 faciles, 89 moyennes, 51 difficiles, 19 expertes), avec cover.
+- Anatomie (nouveau thème, Sciences) : 200 questions (37 faciles, 98 moyennes, 49 difficiles, 16 expertes), avec cover.
+- Sport (nouveau thème, hors football et basket) : 200 questions (38 faciles, 88 moyennes, 56 difficiles, 18 expertes), avec cover.
+- Esport LoL (nouveau thème, Gaming) : 233 questions (39 faciles, 105 moyennes, 67 difficiles, 22 expertes), résultats arrêtés à fin 2025, avec cover.
+- Covers image pour les thèmes : `visual.imageUrl` (fichier dans `public/covers/`) et `visual.imagePosition` pour le cadrage du bandeau. Sans image, la cover générée reste affichée.
+### Modifié
+- Tests de la banque : au moins 16 questions par thème, toutes les difficultés présentes, répartition équilibrée sur les thèmes complets.
+
 ## 0.2.0 — 2026-12-04 — Phase 2 (comptes et base de données)
 ### Ajouté
 - Supabase : migration versionnée `supabase/migrations/20261204120000_phase2_init.sql` (profils, rôles, statistiques, catégories, thèmes, questions et options, parties, réponses, historique des questions vues), RLS sur toutes les tables, fonctions `record_solo_result` (idempotente) et `theme_question_counts`.

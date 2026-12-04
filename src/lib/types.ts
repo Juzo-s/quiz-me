@@ -30,6 +30,10 @@ export interface ThemeVisual {
   icon: string;
   /** Pattern drawn on the cover. */
   pattern: "grid" | "dots" | "diagonal" | "rings" | "waves" | "hex";
+  /** Optional cover picture (path under /public, e.g. "/covers/football.webp"). Replaces the generated art. */
+  imageUrl?: string;
+  /** CSS object-position for the cover picture in wide crops (default "50% 50%"). */
+  imagePosition?: string;
 }
 
 export interface QuizTheme {

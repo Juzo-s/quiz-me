@@ -1,11 +1,12 @@
+import Image from "next/image";
 import type { ThemeVisual } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { DynamicIcon } from "@/components/brand/icon";
 
 /**
  * Original generated cover art for a theme: a tinted surface, a geometric
- * pattern and the theme glyph. No third-party artwork is used. When real,
- * licensed covers exist (Supabase Storage), `imageUrl` will take precedence.
+ * pattern and the theme glyph. When the theme has a supplied cover picture
+ * (`visual.imageUrl`), that picture is shown instead.
  */
 export function ThemeCover({
   visual,
@@ -18,7 +19,22 @@ export function ThemeCover({
   className?: string;
   size?: "card" | "banner" | "tile";
 }) {
-  const { hue, icon, pattern } = visual;
+  const { hue, icon, pattern, imageUrl, imagePosition } = visual;
+  if (imageUrl) {
+    return (
+      <div className={cn("relative isolate overflow-hidden bg-surface", className)} role="img" aria-label={`Illustration du thème ${name}`}>
+        <Image
+          src={imageUrl}
+          alt=""
+          fill
+          loading={size === "banner" ? "eager" : "lazy"}
+          sizes={size === "banner" ? "(min-width: 768px) 60vw, 100vw" : size === "tile" ? "48px" : "(min-width: 768px) 25vw, 50vw"}
+          className="object-cover"
+          style={{ objectPosition: imagePosition }}
+        />
+      </div>
+    );
+  }
   const bg = `hsl(${hue} 45% var(--qm-cover-l))`;
   const fg = `hsl(${hue} 90% 85%)`;
   const line = `hsl(${hue} 70% 70% / 0.18)`;

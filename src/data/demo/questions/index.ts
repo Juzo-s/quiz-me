@@ -1,9 +1,29 @@
 import type { Question } from "@/lib/types";
 import { buildQuestions, d } from "./build";
+import { BASKETBALL_QUESTIONS } from "./themes/basketball";
+import { JJK_QUESTIONS } from "./themes/jujutsu-kaisen";
+import { NARUTO_QUESTIONS } from "./themes/naruto";
+import { ONE_PIECE_QUESTIONS } from "./themes/one-piece";
+import { BLEACH_QUESTIONS } from "./themes/bleach";
+import { DRAGON_BALL_QUESTIONS } from "./themes/dragon-ball";
+import { FOOTBALL_QUESTIONS } from "./themes/football";
+import { POKEMON_QUESTIONS } from "./themes/pokemon";
+import { LOL_QUESTIONS } from "./themes/league-of-legends";
+import { VALORANT_QUESTIONS } from "./themes/valorant";
+import { VOITURE_QUESTIONS } from "./themes/voiture";
+import { CINEMA_QUESTIONS } from "./themes/cinema";
+import { RAP_FR_QUESTIONS } from "./themes/rap-fr";
+import { MUSIQUE_QUESTIONS } from "./themes/musique";
+import { GEO_QUESTIONS } from "./themes/geographie";
+import { HISTOIRE_QUESTIONS } from "./themes/histoire";
+import { ANATOMIE_QUESTIONS } from "./themes/anatomie";
+import { SPORT_QUESTIONS } from "./themes/sport";
+import { ESPORT_LOL_QUESTIONS } from "./themes/esport-lol";
 
 /**
- * DEMO QUESTION BANK — written for Quiz Me, French locale, 16 questions per theme
- * (4 easy, 6 medium, 4 hard, 2 expert). Facts were checked against the cited
+ * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
+ * Phase 1 set have 16 questions (4 easy, 6 medium, 4 hard, 2 expert); full themes
+ * (~200+ questions) live in `./themes/<slug>.ts`. Facts were checked against the cited
  * source type; each question has exactly one correct answer (always written
  * first here, shuffled server-side).
  */
@@ -11,81 +31,15 @@ import { buildQuestions, d } from "./build";
 const E = d("E"), M = d("M"), H = d("H"), X = d("X");
 
 export const DEMO_QUESTIONS: Question[] = [
-  ...buildQuestions("th-jjk", "Manga Jujutsu Kaisen, Gege Akutami (Shūeisha, 2018-2024)", [
-    [E, "Qui est l'auteur du manga Jujutsu Kaisen ?", "Gege Akutami", ["Eiichiro Oda", "Masashi Kishimoto", "Tite Kubo"]],
-    [E, "Comment s'appelle le protagoniste de Jujutsu Kaisen ?", "Yuji Itadori", ["Megumi Fushiguro", "Yuta Okkotsu", "Satoru Gojo"]],
-    [E, "Quel fléau Yuji accueille-t-il en lui après avoir avalé un doigt maudit ?", "Ryomen Sukuna", ["Mahito", "Jogo", "Hanami"]],
-    [E, "Quel professeur aux yeux bandés est considéré comme l'exorciste le plus fort ?", "Satoru Gojo", ["Kento Nanami", "Masamichi Yaga", "Suguru Geto"]],
-    [M, "Dans quelle ville se trouve l'école d'exorcisme où étudie Yuji ?", "Tokyo", ["Kyoto", "Osaka", "Sendai"]],
-    [M, "Quelle technique héréditaire Megumi Fushiguro utilise-t-il ?", "La technique des Dix Ombres", ["L'Infini", "La manipulation du sang", "La parole maudite"]],
-    [M, "Quelles armes Nobara Kugisaki utilise-t-elle ?", "Un marteau et des clous", ["Un katana", "Un arc et des flèches", "Une lance"]],
-    [M, "Combien de doigts de Sukuna existe-t-il au total ?", "20", ["10", "12", "8"]],
-    [M, "Quelle technique de Gojo ralentit indéfiniment tout ce qui s'approche de lui ?", "L'Infini", ["Le Ratio", "Le Boogie Woogie", "La Construction"]],
-    [M, "À quel grand clan d'exorcistes la famille paternelle de Megumi appartient-elle ?", "Le clan Zen'in", ["Le clan Gojo", "Le clan Kamo", "Le clan Inumaki"], "Son père, Toji Fushiguro, est né Toji Zen'in."],
-    [H, "Quel élève ne s'exprime qu'avec des noms d'ingrédients d'onigiri pour éviter de lancer sa parole maudite ?", "Toge Inumaki", ["Panda", "Yuta Okkotsu", "Aoi Todo"]],
-    [H, "Quelle technique de Kento Nanami crée un point faible en divisant sa cible selon une proportion ?", "Le Ratio 7:3", ["Le Boogie Woogie", "La Transfiguration", "La Construction"]],
-    [H, "Quel personnage échange les positions de deux cibles en frappant dans ses mains ?", "Aoi Todo", ["Kokichi Muta", "Noritoshi Kamo", "Kasumi Miwa"]],
-    [H, "Quel fléau peut remodeler l'âme et le corps de ceux qu'il touche ?", "Mahito", ["Jogo", "Hanami", "Dagon"]],
-    [X, "En quelle année la publication du manga Jujutsu Kaisen s'est-elle terminée ?", "2024", ["2022", "2023", "2025"]],
-    [X, "Quel esprit maudit est lié à Yuta Okkotsu dans le préquel ?", "Rika Orimoto", ["Hanami", "Choso", "Junpei Yoshino"]],
-  ]),
+  ...JJK_QUESTIONS,
 
-  ...buildQuestions("th-onepiece", "Manga One Piece, Eiichiro Oda (Shūeisha, depuis 1997)", [
-    [E, "Quel est le rêve de Monkey D. Luffy ?", "Devenir le Roi des Pirates", ["Devenir amiral de la Marine", "Trouver All Blue", "Devenir le meilleur sabreur"]],
-    [E, "Au début de la série, quel pouvoir le fruit du démon de Luffy lui donne-t-il ?", "Un corps élastique comme du caoutchouc", ["Le contrôle du feu", "La capacité de découper son corps", "L'invisibilité"]],
-    [E, "Quel membre de l'équipage combat avec trois sabres ?", "Roronoa Zoro", ["Sanji", "Usopp", "Brook"]],
-    [E, "Quel est le rôle de Sanji à bord ?", "Cuisinier", ["Navigateur", "Médecin", "Charpentier"]],
-    [M, "Quel membre de l'équipage est un renne médecin ?", "Tony Tony Chopper", ["Franky", "Jinbe", "Brook"]],
-    [M, "Comment s'appelle le premier navire de l'équipage de Luffy ?", "Le Vogue Merry", ["Le Thousand Sunny", "Le Red Force", "Le Moby Dick"]],
-    [M, "Qui a confié son chapeau de paille à Luffy ?", "Shanks", ["Gol D. Roger", "Monkey D. Garp", "Portgas D. Ace"]],
-    [M, "Quelle navigatrice de l'équipage rêve de dessiner une carte du monde ?", "Nami", ["Nico Robin", "Nefertari Vivi", "Boa Hancock"]],
-    [M, "Comment s'appelle l'ancien Roi des Pirates ?", "Gol D. Roger", ["Edward Newgate", "Monkey D. Dragon", "Silvers Rayleigh"]],
-    [M, "Quel membre de l'équipage est archéologue ?", "Nico Robin", ["Nami", "Usopp", "Franky"]],
-    [H, "Quel fruit du démon Portgas D. Ace avait-il mangé ?", "Le Mera Mera no Mi", ["Le Hie Hie no Mi", "Le Magu Magu no Mi", "Le Goro Goro no Mi"]],
-    [H, "Dans quelle mer Luffy a-t-il grandi ?", "East Blue", ["North Blue", "West Blue", "South Blue"]],
-    [H, "Comment s'appelle le deuxième navire de l'équipage, construit par Franky ?", "Le Thousand Sunny", ["L'Oro Jackson", "Le Red Force", "Le Polar Tang"]],
-    [H, "Quelle prison sous-marine Luffy infiltre-t-il pour tenter de sauver Ace ?", "Impel Down", ["Enies Lobby", "Marineford", "Punk Hazard"]],
-    [X, "En quelle année le premier chapitre de One Piece a-t-il été publié ?", "1997", ["1995", "1999", "2001"]],
-    [X, "Comment s'appelle le grand sabre noir de Dracule Mihawk ?", "Yoru", ["Shusui", "Wado Ichimonji", "Enma"]],
-  ]),
+  ...ONE_PIECE_QUESTIONS,
 
-  ...buildQuestions("th-naruto", "Manga Naruto, Masashi Kishimoto (Shūeisha, 1999-2014)", [
-    [E, "Quel démon est scellé dans le corps de Naruto ?", "Kyûbi, le renard à neuf queues", ["Shukaku, le tanuki à une queue", "Hachibi, le bœuf-pieuvre", "Gobi, le cheval-dauphin"]],
-    [E, "Dans quel village vit Naruto ?", "Konoha, le village caché de la Feuille", ["Suna, le village caché du Sable", "Kiri, le village caché de la Brume", "Kumo, le village caché des Nuages"]],
-    [E, "Quel titre Naruto rêve-t-il d'obtenir ?", "Hokage", ["Kazekage", "Mizukage", "Raikage"]],
-    [E, "Qui est le professeur de l'équipe 7 ?", "Kakashi Hatake", ["Iruka Umino", "Jiraiya", "Asuma Sarutobi"]],
-    [M, "À quel clan Sasuke appartient-il ?", "Uchiha", ["Hyûga", "Senju", "Uzumaki"]],
-    [M, "Quelle technique Jiraiya enseigne-t-il à Naruto ?", "Le Rasengan", ["Le Chidori", "L'Amaterasu", "Le Kamui"]],
-    [M, "Quel pouvoir oculaire héréditaire possèdent les membres du clan Hyûga ?", "Le Byakugan", ["Le Sharingan", "Le Rinnegan", "Le Tenseigan"]],
-    [M, "Quel Hokage a scellé le démon renard dans Naruto à sa naissance ?", "Minato Namikaze, le Quatrième", ["Hiruzen Sarutobi, le Troisième", "Hashirama Senju, le Premier", "Tobirama Senju, le Deuxième"]],
-    [M, "Quel ninja du village du Sable est l'hôte de Shukaku ?", "Gaara", ["Kankurô", "Temari", "Baki"]],
-    [M, "Qui enseigne le ninjutsu médical à Sakura ?", "Tsunade", ["Shizune", "Kurenai Yûhi", "Anko Mitarashi"]],
-    [H, "Combien de queues possède Shukaku ?", "Une", ["Deux", "Trois", "Cinq"]],
-    [H, "Quelle organisation traque les hôtes des démons à queues ?", "L'Akatsuki", ["La Racine", "L'Anbu", "Les Sept Épéistes"]],
-    [H, "Qui est le frère aîné de Sasuke ?", "Itachi Uchiha", ["Obito Uchiha", "Shisui Uchiha", "Madara Uchiha"]],
-    [H, "Qui fut le premier Hokage de Konoha ?", "Hashirama Senju", ["Tobirama Senju", "Hiruzen Sarutobi", "Madara Uchiha"]],
-    [X, "En quelle année la publication du manga Naruto s'est-elle terminée ?", "2014", ["2010", "2012", "2016"]],
-    [X, "Quel est le nom du grand crapaud chef que Jiraiya et Naruto invoquent ?", "Gamabunta", ["Manda", "Katsuyu", "Enma"]],
-  ]),
+  ...NARUTO_QUESTIONS,
+  ...BLEACH_QUESTIONS,
+  ...DRAGON_BALL_QUESTIONS,
 
-  ...buildQuestions("th-pokemon", "Jeux Pokémon (Game Freak / Nintendo / The Pokémon Company)", [
-    [E, "Quel Pokémon accompagne Sacha dans l'anime ?", "Pikachu", ["Évoli", "Salamèche", "Rondoudou"]],
-    [E, "De quel type est Salamèche ?", "Feu", ["Eau", "Plante", "Électrik"]],
-    [E, "Quel objet sert à capturer les Pokémon sauvages ?", "La Poké Ball", ["La Pokéflûte", "Le Pokédex", "La Super Potion"]],
-    [E, "Quel Pokémon porte le numéro 001 du Pokédex national ?", "Bulbizarre", ["Pikachu", "Mew", "Arceus"]],
-    [M, "En quel Pokémon Carapuce évolue-t-il ?", "Carabaffe", ["Tortank", "Reptincel", "Herbizarre"]],
-    [M, "Parmi ces types, lequel est super efficace contre le type Eau ?", "Plante", ["Feu", "Sol", "Roche"]],
-    [M, "Dans quelle région se déroulent Pokémon Rouge et Bleu ?", "Kanto", ["Johto", "Hoenn", "Sinnoh"]],
-    [M, "En quelle année les premiers jeux Pokémon sont-ils sortis au Japon ?", "1996", ["1994", "1998", "1999"]],
-    [M, "Quel Pokémon porte le numéro 150 du Pokédex national ?", "Mewtwo", ["Mew", "Dracolosse", "Artikodin"]],
-    [M, "Combien de Pokémon comptait le Pokédex de la première génération ?", "151", ["100", "150", "251"]],
-    [H, "Quel type est totalement immunisé contre les attaques de type Normal ?", "Spectre", ["Ténèbres", "Acier", "Psy"]],
-    [H, "Quel type a été introduit avec la sixième génération (Pokémon X et Y) ?", "Fée", ["Acier", "Ténèbres", "Dragon"]],
-    [H, "Quel objet fait évoluer Évoli en Pyroli ?", "La Pierre Feu", ["La Pierre Eau", "La Pierre Foudre", "La Pierre Lune"]],
-    [H, "Comment s'appelle le professeur Pokémon de Kanto dans la version française ?", "Le Professeur Chen", ["Le Professeur Orme", "Le Professeur Sorbier", "Le Professeur Platane"]],
-    [X, "Quel studio développe les jeux Pokémon de la série principale ?", "Game Freak", ["Creatures Inc.", "HAL Laboratory", "Intelligent Systems"]],
-    [X, "Dans quelle ville le joueur commence-t-il Pokémon Rouge et Bleu ?", "Bourg Palette", ["Jadielle", "Argenta", "Azuria"]],
-  ]),
+  ...POKEMON_QUESTIONS,
 
   ...buildQuestions("th-minecraft", "Minecraft (Mojang Studios) et wiki officiel", [
     [E, "Quelle créature verte s'approche en silence avant d'exploser ?", "Le Creeper", ["Le Zombie", "L'Enderman", "Le Squelette"]],
@@ -106,43 +60,19 @@ export const DEMO_QUESTIONS: Question[] = [
     [X, "Combien d'obsidiennes faut-il au minimum pour un portail du Nether sans les coins ?", "10", ["8", "12", "14"]],
   ]),
 
-  ...buildQuestions("th-lol", "League of Legends (Riot Games) et archives de la scène e-sport", [
-    [E, "Quel studio développe League of Legends ?", "Riot Games", ["Blizzard Entertainment", "Valve", "Epic Games"]],
-    [E, "Combien de joueurs compte chaque équipe en partie classique ?", "5", ["3", "4", "6"]],
-    [E, "Comment s'appelle la carte principale du jeu ?", "La Faille de l'invocateur", ["L'Abîme hurlant", "La Forêt torturée", "La Cité de Bandle"]],
-    [E, "Quelle structure faut-il détruire pour remporter la partie ?", "Le Nexus", ["L'inhibiteur", "La fontaine", "Le trône"]],
-    [M, "Quel monstre épique renforce les sbires de l'équipe qui le vainc ?", "Le Baron Nashor", ["Le dragon des nuages", "Le Carapateur", "Le Gromp"]],
-    [M, "En quelle année League of Legends est-il sorti ?", "2009", ["2007", "2011", "2013"]],
-    [M, "Quelle équipe a remporté le premier championnat du monde, en 2011 ?", "Fnatic", ["SK Telecom T1", "Taipei Assassins", "Samsung White"]],
-    [M, "Combien de tourelles protègent chaque voie d'une équipe, hors tourelles du Nexus ?", "3", ["2", "4", "5"]],
-    [M, "Quel sort d'invocateur permet un court bond instantané ?", "Saut éclair", ["Téléportation", "Embrasement", "Fantôme"]],
-    [M, "Comment s'appelle le monde dans lequel se déroule l'univers du jeu ?", "Runeterra", ["Azeroth", "Tamriel", "Valoran-Prime"]],
-    [H, "À quel poste joue le joueur sud-coréen Faker ?", "Mid", ["Top", "Jungle", "Support"]],
-    [H, "Quelle série animée Netflix sortie en 2021 se déroule dans l'univers du jeu ?", "Arcane", ["Castlevania", "Cyberpunk: Edgerunners", "Dota: Dragon's Blood"]],
-    [H, "Dans Arcane, quelle ville est surnommée la cité du progrès ?", "Piltover", ["Zaun", "Demacia", "Noxus"]],
-    [H, "Dans Arcane, qui est la sœur de Jinx ?", "Vi", ["Caitlyn", "Mel", "Sevika"]],
-    [X, "League of Legends s'inspire d'une carte personnalisée de quel jeu ?", "Warcraft III", ["StarCraft", "Age of Empires II", "Command & Conquer"], "La carte Defense of the Ancients (DotA) a posé les bases du genre MOBA."],
-    [X, "Dans quelle ville s'est jouée la finale des Worlds 2019 ?", "Paris", ["Berlin", "Séoul", "Los Angeles"]],
-  ]),
+  ...LOL_QUESTIONS,
+  ...VALORANT_QUESTIONS,
 
-  ...buildQuestions("th-football", "Archives FIFA, UEFA et CAF", [
-    [E, "Combien de joueurs chaque équipe aligne-t-elle sur le terrain ?", "11", ["9", "10", "12"]],
-    [E, "Quel pays a remporté la Coupe du monde 2018 ?", "La France", ["La Croatie", "La Belgique", "Le Brésil"]],
-    [E, "Quelle est la durée réglementaire d'un match, hors temps additionnel ?", "90 minutes", ["80 minutes", "100 minutes", "120 minutes"]],
-    [E, "Quel pays a remporté la Coupe du monde 2022 ?", "L'Argentine", ["La France", "Le Maroc", "La Croatie"]],
-    [M, "Quel pays a remporté le plus de Coupes du monde ?", "Le Brésil", ["L'Allemagne", "L'Italie", "L'Argentine"], "Le Brésil compte cinq titres (1958, 1962, 1970, 1994, 2002)."],
-    [M, "Quel club a remporté le plus de Ligues des champions ?", "Le Real Madrid", ["L'AC Milan", "Le FC Barcelone", "Le Bayern Munich"]],
-    [M, "En quelle année s'est déroulée la première Coupe du monde ?", "1930", ["1924", "1934", "1950"]],
-    [M, "Quel pays a organisé la première Coupe du monde ?", "L'Uruguay", ["Le Brésil", "L'Italie", "La France"]],
-    [M, "Combien de Ballons d'or Lionel Messi a-t-il remportés ?", "8", ["6", "7", "9"]],
-    [M, "Quel est le surnom de l'équipe nationale d'Italie ?", "La Squadra Azzurra", ["La Roja", "La Seleção", "Oranje"]],
-    [H, "Quel joueur détient le record de buts sur une seule Coupe du monde, avec 13 buts en 1958 ?", "Just Fontaine", ["Pelé", "Gerd Müller", "Eusébio"]],
-    [H, "Quel joueur a marqué le plus de buts en phase finale de Coupe du monde, avec 16 réalisations ?", "Miroslav Klose", ["Ronaldo Nazário", "Gerd Müller", "Lionel Messi"]],
-    [H, "Quelle sélection a remporté l'Euro 2016 ?", "Le Portugal", ["La France", "L'Allemagne", "Le Pays de Galles"]],
-    [H, "Quel pays a remporté la première Coupe d'Afrique des nations, en 1957 ?", "L'Égypte", ["Le Ghana", "L'Éthiopie", "Le Soudan"]],
-    [X, "Quelle équipe a remporté la Coupe du monde 1954, lors du « miracle de Berne » ?", "La RFA (Allemagne de l'Ouest)", ["La Hongrie", "L'Uruguay", "Le Brésil"]],
-    [X, "En 2022, le Maroc est devenu la première nation africaine à atteindre quel stade de la Coupe du monde ?", "Les demi-finales", ["Les quarts de finale", "La finale", "Les huitièmes de finale"]],
-  ]),
+  ...FOOTBALL_QUESTIONS,
+  ...BASKETBALL_QUESTIONS,
+  ...VOITURE_QUESTIONS,
+  ...CINEMA_QUESTIONS,
+  ...RAP_FR_QUESTIONS,
+  ...MUSIQUE_QUESTIONS,
+  ...HISTOIRE_QUESTIONS,
+  ...ANATOMIE_QUESTIONS,
+  ...SPORT_QUESTIONS,
+  ...ESPORT_LOL_QUESTIONS,
 
   ...buildQuestions("th-egypte", "Encyclopædia Universalis et musée du Louvre, département des Antiquités égyptiennes", [
     [E, "Quel fleuve traverse l'Égypte du sud au nord ?", "Le Nil", ["L'Euphrate", "Le Tigre", "Le Jourdain"]],
@@ -163,24 +93,7 @@ export const DEMO_QUESTIONS: Question[] = [
     [X, "Quelle bataille a opposé Ramsès II aux Hittites vers 1274 av. J.-C. ?", "La bataille de Qadesh", ["La bataille de Megiddo", "La bataille d'Actium", "La bataille de Péluse"]],
   ]),
 
-  ...buildQuestions("th-geo", "Atlas National Geographic et CIA World Factbook", [
-    [E, "Quel est le plus grand océan du monde ?", "L'océan Pacifique", ["L'océan Atlantique", "L'océan Indien", "L'océan Arctique"]],
-    [E, "Quelle est la capitale du Japon ?", "Tokyo", ["Kyoto", "Osaka", "Séoul"]],
-    [E, "Sur quel continent se trouve le Maroc ?", "L'Afrique", ["L'Europe", "L'Asie", "L'Océanie"]],
-    [E, "Quelle est la capitale de l'Italie ?", "Rome", ["Milan", "Naples", "Florence"]],
-    [M, "Quelle est la capitale de l'Australie ?", "Canberra", ["Sydney", "Melbourne", "Perth"]],
-    [M, "Quel est le plus haut sommet du monde ?", "L'Everest", ["Le K2", "Le Kilimandjaro", "L'Aconcagua"]],
-    [M, "Quel est le plus grand pays du monde par sa superficie ?", "La Russie", ["Le Canada", "La Chine", "Les États-Unis"]],
-    [M, "Quelle est la capitale du Canada ?", "Ottawa", ["Toronto", "Montréal", "Vancouver"]],
-    [M, "Quel est le plus grand désert chaud du monde ?", "Le Sahara", ["Le désert d'Arabie", "Le désert de Gobi", "Le Kalahari"]],
-    [M, "Quel détroit sépare l'Espagne du Maroc ?", "Le détroit de Gibraltar", ["Le détroit du Bosphore", "Le détroit de Messine", "Le Pas de Calais"]],
-    [H, "Quelle est la capitale du Kazakhstan ?", "Astana", ["Almaty", "Tachkent", "Bichkek"]],
-    [H, "Quel est le plus long fleuve d'Europe ?", "La Volga", ["Le Danube", "Le Rhin", "Le Dniepr"]],
-    [H, "Quel est le plus petit État du monde par sa superficie ?", "Le Vatican", ["Monaco", "Saint-Marin", "Le Liechtenstein"]],
-    [H, "Quelle est la capitale de la Nouvelle-Zélande ?", "Wellington", ["Auckland", "Christchurch", "Hamilton"]],
-    [X, "Quel est le lac le plus profond du monde ?", "Le lac Baïkal", ["Le lac Tanganyika", "La mer Caspienne", "Le lac Supérieur"]],
-    [X, "En comptant ses territoires d'outre-mer, quel pays utilise le plus de fuseaux horaires ?", "La France", ["La Russie", "Les États-Unis", "Le Royaume-Uni"], "La France et ses territoires couvrent 12 fuseaux horaires."],
-  ]),
+  ...GEO_QUESTIONS,
 
   ...buildQuestions("th-culture", "Encyclopædia Britannica et Larousse", [
     [E, "Combien de jours compte une année bissextile ?", "366", ["365", "364", "367"]],

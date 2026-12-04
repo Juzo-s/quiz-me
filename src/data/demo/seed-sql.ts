@@ -18,7 +18,7 @@ const row = (values: Array<string | number | boolean | null | undefined>) => `  
 export function buildSeedSql(): string {
   const out: string[] = [
     "-- GENERATED FILE — do not edit. Source: src/data/demo/*. Regenerate: npm run db:seed:generate",
-    "-- Demo content for Quiz Me (12 themes). Safe to run several times.",
+    "-- Demo content for Quiz Me. Safe to run several times.",
     "begin;",
     "",
   ];

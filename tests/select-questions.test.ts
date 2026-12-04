@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { selectQuestions } from "@/lib/game/select-questions";
 import { seededRng } from "@/lib/game/random";
 import { getQuestionBank, listThemes } from "./demo-bank";
-import type { Difficulty, Question } from "@/lib/types";
+import { DIFFICULTIES, type Difficulty, type Question } from "@/lib/types";
 
 const dist = { easy: 2, medium: 3, hard: 2, expert: 1 };
 
@@ -47,16 +47,31 @@ describe("selectQuestions", () => {
 });
 
 describe("demo question bank", () => {
-  it("has 16 well-formed questions per theme", () => {
+  it("has at least 16 well-formed questions per theme, covering every difficulty", () => {
     for (const theme of listThemes()) {
       const bank = getQuestionBank(theme.id);
-      expect(bank.length, theme.slug).toBe(16);
+      expect(bank.length, theme.slug).toBeGreaterThanOrEqual(16);
+      for (const level of DIFFICULTIES) {
+        expect(bank.some((q) => q.difficulty === level), `${theme.slug} ${level}`).toBe(true);
+      }
       for (const q of bank) {
         const texts = q.options.map((o) => o.text);
         expect(new Set(texts).size, q.id).toBe(4);
         expect(q.options.some((o) => o.id === q.correctOptionId), q.id).toBe(true);
       }
       expect(new Set(bank.map((q) => q.prompt)).size).toBe(bank.length);
+      expect(new Set(bank.map((q) => q.id)).size).toBe(bank.length);
+    }
+  });
+
+  it("keeps a balanced difficulty mix on full themes", () => {
+    for (const theme of listThemes()) {
+      const bank = getQuestionBank(theme.id);
+      if (bank.length < 100) continue;
+      for (const level of DIFFICULTIES) {
+        const share = bank.filter((q) => q.difficulty === level).length / bank.length;
+        expect(share, `${theme.slug} ${level}`).toBeGreaterThanOrEqual(0.08);
+      }
     }
   });
 });
