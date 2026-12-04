@@ -62,7 +62,7 @@ export const DEMO_THEMES: QuizTheme[] = [
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",
-    visual: { hue: 150, icon: "Goal", pattern: "grid" }, status: "published", isFeatured: true, popularity: 93, createdAt: "2026-08-30", modes,
+    visual: { hue: 150, icon: "Goal", pattern: "grid", imageUrl: "/covers/football.webp", imagePosition: "50% 30%" }, status: "published", isFeatured: true, popularity: 93, createdAt: "2026-08-30", modes,
   },
   {
     id: "th-egypte", slug: "egypte-antique", categoryId: "cat-histoire", name: "Égypte antique",

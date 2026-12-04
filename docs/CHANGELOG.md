@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-12-04 — Contenu : thèmes complets
+### Ajouté
+- Football : 279 questions (65 faciles, 111 moyennes, 74 difficiles, 29 expertes), dans `src/data/demo/questions/themes/football.ts`. Les 16 questions d'origine gardent leurs identifiants.
+- Covers image pour les thèmes : `visual.imageUrl` (fichier dans `public/covers/`) et `visual.imagePosition` pour le cadrage du bandeau. Sans image, la cover générée reste affichée.
+### Modifié
+- Tests de la banque : au moins 16 questions par thème, toutes les difficultés présentes, répartition équilibrée sur les thèmes complets.
+
 ## 0.2.0 — 2026-12-04 — Phase 2 (comptes et base de données)
 ### Ajouté
 - Supabase : migration versionnée `supabase/migrations/20261204120000_phase2_init.sql` (profils, rôles, statistiques, catégories, thèmes, questions et options, parties, réponses, historique des questions vues), RLS sur toutes les tables, fonctions `record_solo_result` (idempotente) et `theme_question_counts`.

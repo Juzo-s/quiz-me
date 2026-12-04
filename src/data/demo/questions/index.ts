@@ -1,9 +1,11 @@
 import type { Question } from "@/lib/types";
 import { buildQuestions, d } from "./build";
+import { FOOTBALL_QUESTIONS } from "./themes/football";
 
 /**
- * DEMO QUESTION BANK — written for Quiz Me, French locale, 16 questions per theme
- * (4 easy, 6 medium, 4 hard, 2 expert). Facts were checked against the cited
+ * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
+ * Phase 1 set have 16 questions (4 easy, 6 medium, 4 hard, 2 expert); full themes
+ * (~200+ questions) live in `./themes/<slug>.ts`. Facts were checked against the cited
  * source type; each question has exactly one correct answer (always written
  * first here, shuffled server-side).
  */
@@ -125,24 +127,7 @@ export const DEMO_QUESTIONS: Question[] = [
     [X, "Dans quelle ville s'est jouée la finale des Worlds 2019 ?", "Paris", ["Berlin", "Séoul", "Los Angeles"]],
   ]),
 
-  ...buildQuestions("th-football", "Archives FIFA, UEFA et CAF", [
-    [E, "Combien de joueurs chaque équipe aligne-t-elle sur le terrain ?", "11", ["9", "10", "12"]],
-    [E, "Quel pays a remporté la Coupe du monde 2018 ?", "La France", ["La Croatie", "La Belgique", "Le Brésil"]],
-    [E, "Quelle est la durée réglementaire d'un match, hors temps additionnel ?", "90 minutes", ["80 minutes", "100 minutes", "120 minutes"]],
-    [E, "Quel pays a remporté la Coupe du monde 2022 ?", "L'Argentine", ["La France", "Le Maroc", "La Croatie"]],
-    [M, "Quel pays a remporté le plus de Coupes du monde ?", "Le Brésil", ["L'Allemagne", "L'Italie", "L'Argentine"], "Le Brésil compte cinq titres (1958, 1962, 1970, 1994, 2002)."],
-    [M, "Quel club a remporté le plus de Ligues des champions ?", "Le Real Madrid", ["L'AC Milan", "Le FC Barcelone", "Le Bayern Munich"]],
-    [M, "En quelle année s'est déroulée la première Coupe du monde ?", "1930", ["1924", "1934", "1950"]],
-    [M, "Quel pays a organisé la première Coupe du monde ?", "L'Uruguay", ["Le Brésil", "L'Italie", "La France"]],
-    [M, "Combien de Ballons d'or Lionel Messi a-t-il remportés ?", "8", ["6", "7", "9"]],
-    [M, "Quel est le surnom de l'équipe nationale d'Italie ?", "La Squadra Azzurra", ["La Roja", "La Seleção", "Oranje"]],
-    [H, "Quel joueur détient le record de buts sur une seule Coupe du monde, avec 13 buts en 1958 ?", "Just Fontaine", ["Pelé", "Gerd Müller", "Eusébio"]],
-    [H, "Quel joueur a marqué le plus de buts en phase finale de Coupe du monde, avec 16 réalisations ?", "Miroslav Klose", ["Ronaldo Nazário", "Gerd Müller", "Lionel Messi"]],
-    [H, "Quelle sélection a remporté l'Euro 2016 ?", "Le Portugal", ["La France", "L'Allemagne", "Le Pays de Galles"]],
-    [H, "Quel pays a remporté la première Coupe d'Afrique des nations, en 1957 ?", "L'Égypte", ["Le Ghana", "L'Éthiopie", "Le Soudan"]],
-    [X, "Quelle équipe a remporté la Coupe du monde 1954, lors du « miracle de Berne » ?", "La RFA (Allemagne de l'Ouest)", ["La Hongrie", "L'Uruguay", "Le Brésil"]],
-    [X, "En 2022, le Maroc est devenu la première nation africaine à atteindre quel stade de la Coupe du monde ?", "Les demi-finales", ["Les quarts de finale", "La finale", "Les huitièmes de finale"]],
-  ]),
+  ...FOOTBALL_QUESTIONS,
 
   ...buildQuestions("th-egypte", "Encyclopædia Universalis et musée du Louvre, département des Antiquités égyptiennes", [
     [E, "Quel fleuve traverse l'Égypte du sud au nord ?", "Le Nil", ["L'Euphrate", "Le Tigre", "Le Jourdain"]],

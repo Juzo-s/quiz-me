@@ -13,6 +13,9 @@ Légende : ✅ fait et testé · 🟡 partiel · ⏳ à faire
 - ⏳ Widget de chat (phase 7) — volontairement absent pour ne pas afficher une fonction factice
 - ⏳ Anglais (phase 2, avec `question_translations`)
 
+## Contenu (en continu)
+- 🟡 Thèmes complets (~200 questions et cover) : Football ✅ ; 25 autres thèmes demandés à suivre, un par un.
+
 ## Phase 2 — Authentification & base de données (en cours de validation)
 - ✅ Migrations versionnées, RLS, seed (12 thèmes / 192 questions en base)
 - ✅ Inscription, connexion, mot de passe oublié, profil (pseudo unique, pays)
