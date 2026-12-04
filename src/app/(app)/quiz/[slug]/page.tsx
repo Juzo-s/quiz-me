@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeft, Heart, Play, Swords, Timer, Info } from "lucide-react";
 import { DynamicIcon } from "@/components/brand/icon";
 import { FavoriteButton } from "@/components/quiz/favorite-button";
@@ -10,6 +11,7 @@ import { PersonalThemeStats } from "@/components/theme/personal-stats";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getThemeBySlug, listDemoPlayers, listThemes } from "@/lib/data";
 import { GAME_CONFIG } from "@/lib/game/config";
 import { RANKS } from "@/lib/progression/config";
@@ -25,7 +27,37 @@ export async function generateMetadata({ params }: PageProps<"/quiz/[slug]">): P
   return { title: theme?.name ?? "Thème introuvable", description: theme?.shortDescription };
 }
 
-export default async function ThemePage({ params }: PageProps<"/quiz/[slug]">) {
+export default function ThemePage({ params }: PageProps<"/quiz/[slug]">) {
+  // Reading `params` inside Suspense keeps one shared, instant App Shell for all themes.
+  return (
+    <Suspense fallback={<ThemePageSkeleton />}>
+      <ThemeContent params={params} />
+    </Suspense>
+  );
+}
+
+function ThemePageSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true">
+      <Skeleton className="h-4 w-20" />
+      <Skeleton className="h-44 w-full rounded-xl md:h-56" />
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-3/4" />
+          <Skeleton className="h-16" />
+          <div className="grid gap-3 md:grid-cols-3">
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+            <Skeleton className="h-40" />
+          </div>
+        </div>
+        <Skeleton className="h-72" />
+      </div>
+    </div>
+  );
+}
+
+async function ThemeContent({ params }: { params: PageProps<"/quiz/[slug]">["params"] }) {
   const { slug } = await params;
   const theme = getThemeBySlug(slug);
   if (!theme) notFound();

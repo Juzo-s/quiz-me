@@ -6,6 +6,8 @@
 - Temps de lecture de 1,5 s avant l'apparition des réponses, appliqué aussi par le serveur (réponse anticipée refusée).
 ### Retiré
 - Récapitulatif des questions sur l'écran de fin.
+### Corrigé
+- Avertissement Next.js « URL data during prerendering » sur `/quiz/[slug]` et `/play/[slug]` : la lecture de `params` est passée sous `<Suspense>` avec un squelette de chargement.
 
 ## 0.1.1 — 2026-12-04
 ### Modifié
