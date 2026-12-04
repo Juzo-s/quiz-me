@@ -113,6 +113,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 8, icon: "FlaskConical", pattern: "waves", imageUrl: "/covers/anatomie.webp", imagePosition: "20% 40%" }, status: "published", isFeatured: false, popularity: 78, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-sport", slug: "sport", categoryId: "cat-sport", name: "Sport",
+    shortDescription: "Athlétisme, tennis, rugby, cyclisme, JO et grands records.",
+    description: "Toutes disciplines hors football et basket : Jeux olympiques, tennis, rugby, cyclisme, natation, athlétisme et sports d'hiver.",
+    visual: { hue: 140, icon: "Trophy", pattern: "rings", imageUrl: "/covers/sport.webp", imagePosition: "50% 50%" }, status: "published", isFeatured: false, popularity: 80, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",

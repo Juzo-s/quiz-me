@@ -17,6 +17,7 @@ import { MUSIQUE_QUESTIONS } from "./themes/musique";
 import { GEO_QUESTIONS } from "./themes/geographie";
 import { HISTOIRE_QUESTIONS } from "./themes/histoire";
 import { ANATOMIE_QUESTIONS } from "./themes/anatomie";
+import { SPORT_QUESTIONS } from "./themes/sport";
 
 /**
  * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
@@ -69,6 +70,7 @@ export const DEMO_QUESTIONS: Question[] = [
   ...MUSIQUE_QUESTIONS,
   ...HISTOIRE_QUESTIONS,
   ...ANATOMIE_QUESTIONS,
+  ...SPORT_QUESTIONS,
 
   ...buildQuestions("th-egypte", "Encyclopædia Universalis et musée du Louvre, département des Antiquités égyptiennes", [
     [E, "Quel fleuve traverse l'Égypte du sud au nord ?", "Le Nil", ["L'Euphrate", "Le Tigre", "Le Jourdain"]],
