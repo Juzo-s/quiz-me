@@ -20,6 +20,7 @@
 - Histoire (nouveau thème, Histoire) : 200 questions (41 faciles, 89 moyennes, 51 difficiles, 19 expertes), avec cover.
 - Anatomie (nouveau thème, Sciences) : 200 questions (37 faciles, 98 moyennes, 49 difficiles, 16 expertes), avec cover.
 - Sport (nouveau thème, hors football et basket) : 200 questions (38 faciles, 88 moyennes, 56 difficiles, 18 expertes), avec cover.
+- Esport LoL (nouveau thème, Gaming) : 233 questions (39 faciles, 105 moyennes, 67 difficiles, 22 expertes), résultats arrêtés à fin 2025, avec cover.
 - Covers image pour les thèmes : `visual.imageUrl` (fichier dans `public/covers/`) et `visual.imagePosition` pour le cadrage du bandeau. Sans image, la cover générée reste affichée.
 ### Modifié
 - Tests de la banque : au moins 16 questions par thème, toutes les difficultés présentes, répartition équilibrée sur les thèmes complets.

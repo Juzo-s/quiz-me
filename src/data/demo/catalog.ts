@@ -119,6 +119,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 140, icon: "Trophy", pattern: "rings", imageUrl: "/covers/sport.webp", imagePosition: "50% 50%" }, status: "published", isFeatured: false, popularity: 80, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-esport-lol", slug: "esport-lol", categoryId: "cat-gaming", name: "Esport LoL",
+    shortDescription: "Worlds, MSI, LCK, LEC : équipes et joueurs pros de League of Legends.",
+    description: "La scène compétitive de League of Legends : palmarès des Worlds et du MSI, grandes équipes, joueurs légendaires et vocabulaire de la compétition.",
+    visual: { hue: 45, icon: "Trophy", pattern: "hex", imageUrl: "/covers/esport-lol.webp", imagePosition: "50% 40%" }, status: "published", isFeatured: false, popularity: 82, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",
