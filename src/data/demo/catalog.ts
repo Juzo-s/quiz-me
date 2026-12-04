@@ -1,0 +1,97 @@
+import type { Category, QuizTheme } from "@/lib/types";
+
+/**
+ * DEMO DATA — categories and themes used until the database (Phase 2) exists.
+ * The UI never imports this file directly: it goes through `@/lib/data`.
+ */
+
+export const DEMO_CATEGORIES: Category[] = [
+  { id: "cat-anime", slug: "anime-manga", name: "Anime & Manga", description: "Séries, mangas et studios d'animation japonais.", icon: "BookOpen", sortOrder: 1, isActive: true },
+  { id: "cat-gaming", slug: "gaming", name: "Gaming", description: "Jeux vidéo, studios et e-sport.", icon: "Gamepad2", sortOrder: 2, isActive: true },
+  { id: "cat-cinema", slug: "cinema-series", name: "Cinéma & Séries", description: "Films, sagas et séries.", icon: "Clapperboard", sortOrder: 3, isActive: true },
+  { id: "cat-sport", slug: "sport", name: "Sport", description: "Compétitions, records et légendes.", icon: "Trophy", sortOrder: 4, isActive: true },
+  { id: "cat-histoire", slug: "histoire", name: "Histoire", description: "Civilisations, empires et grandes dates.", icon: "Scroll", sortOrder: 5, isActive: true },
+  { id: "cat-geo", slug: "geographie", name: "Géographie", description: "Pays, capitales et reliefs.", icon: "Globe", sortOrder: 6, isActive: true },
+  { id: "cat-sciences", slug: "sciences", name: "Sciences", description: "Physique, chimie, biologie et espace.", icon: "FlaskConical", sortOrder: 7, isActive: true },
+  { id: "cat-mytho", slug: "mythologie", name: "Mythologie", description: "Dieux, héros et légendes.", icon: "Landmark", sortOrder: 8, isActive: true },
+  { id: "cat-musique", slug: "musique", name: "Musique", description: "Artistes, genres et instruments.", icon: "Music", sortOrder: 9, isActive: true },
+  { id: "cat-culture", slug: "culture-generale", name: "Culture générale", description: "Un peu de tout, pour tout le monde.", icon: "Lightbulb", sortOrder: 10, isActive: true },
+  { id: "cat-tech", slug: "technologie", name: "Technologie", description: "Informatique, inventions et internet.", icon: "Cpu", sortOrder: 11, isActive: true },
+];
+
+const modes = { solo: true, duel: true, survival: true };
+
+export const DEMO_THEMES: QuizTheme[] = [
+  {
+    id: "th-jjk", slug: "jujutsu-kaisen", categoryId: "cat-anime", name: "Jujutsu Kaisen",
+    shortDescription: "Exorcistes, fléaux et techniques occultes.",
+    description: "Teste tes connaissances sur l'univers du manga de Gege Akutami : personnages, techniques, clans et grands arcs.",
+    visual: { hue: 262, icon: "Hand", pattern: "rings" }, status: "published", isFeatured: true, popularity: 98, createdAt: "2026-11-28", modes,
+  },
+  {
+    id: "th-onepiece", slug: "one-piece", categoryId: "cat-anime", name: "One Piece",
+    shortDescription: "Pirates, fruits du démon et Grand Line.",
+    description: "Équipages, fruits du démon et îles légendaires de la saga d'Eiichiro Oda.",
+    visual: { hue: 12, icon: "Anchor", pattern: "waves" }, status: "published", isFeatured: true, popularity: 96, createdAt: "2026-10-02", modes,
+  },
+  {
+    id: "th-naruto", slug: "naruto", categoryId: "cat-anime", name: "Naruto",
+    shortDescription: "Ninjas, villages cachés et jutsus.",
+    description: "Villages, clans et techniques ninjas du manga de Masashi Kishimoto.",
+    visual: { hue: 28, icon: "Leaf", pattern: "diagonal" }, status: "published", isFeatured: false, popularity: 91, createdAt: "2026-09-15", modes,
+  },
+  {
+    id: "th-pokemon", slug: "pokemon", categoryId: "cat-gaming", name: "Pokémon",
+    shortDescription: "Types, évolutions et régions.",
+    description: "Types, évolutions, régions et histoire de la licence depuis 1996.",
+    visual: { hue: 48, icon: "CircleDot", pattern: "dots" }, status: "published", isFeatured: true, popularity: 94, createdAt: "2026-09-20", modes,
+  },
+  {
+    id: "th-minecraft", slug: "minecraft", categoryId: "cat-gaming", name: "Minecraft",
+    shortDescription: "Blocs, craft et dimensions.",
+    description: "Recettes, créatures, dimensions et histoire du jeu de construction le plus vendu.",
+    visual: { hue: 132, icon: "Pickaxe", pattern: "grid" }, status: "published", isFeatured: false, popularity: 88, createdAt: "2026-11-20", modes,
+  },
+  {
+    id: "th-lol", slug: "league-of-legends", categoryId: "cat-gaming", name: "League of Legends",
+    shortDescription: "Champions, carte et e-sport.",
+    description: "La Faille de l'invocateur, l'univers de Runeterra et l'histoire de la scène compétitive.",
+    visual: { hue: 205, icon: "Swords", pattern: "hex" }, status: "published", isFeatured: false, popularity: 86, createdAt: "2026-11-30", modes,
+  },
+  {
+    id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
+    shortDescription: "Coupes du monde, clubs et records.",
+    description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",
+    visual: { hue: 150, icon: "Goal", pattern: "grid" }, status: "published", isFeatured: true, popularity: 93, createdAt: "2026-08-30", modes,
+  },
+  {
+    id: "th-egypte", slug: "egypte-antique", categoryId: "cat-histoire", name: "Égypte antique",
+    shortDescription: "Pharaons, dieux et pyramides.",
+    description: "Trois mille ans de civilisation au bord du Nil : pharaons, dieux, monuments et découvertes.",
+    visual: { hue: 38, icon: "Pyramid", pattern: "diagonal" }, status: "published", isFeatured: false, popularity: 74, createdAt: "2026-07-12", modes,
+  },
+  {
+    id: "th-geo", slug: "geographie", categoryId: "cat-geo", name: "Géographie",
+    shortDescription: "Capitales, fleuves et sommets.",
+    description: "Capitales, fleuves, montagnes et records naturels autour du globe.",
+    visual: { hue: 190, icon: "Globe", pattern: "rings" }, status: "published", isFeatured: false, popularity: 80, createdAt: "2026-06-05", modes,
+  },
+  {
+    id: "th-culture", slug: "culture-generale", categoryId: "cat-culture", name: "Culture générale",
+    shortDescription: "Un peu de tout, pour tout le monde.",
+    description: "Sciences, arts, histoire et curiosités : le thème idéal pour s'échauffer.",
+    visual: { hue: 235, icon: "Lightbulb", pattern: "dots" }, status: "published", isFeatured: true, popularity: 90, createdAt: "2026-06-01", modes,
+  },
+  {
+    id: "th-mytho", slug: "mythologie-grecque", categoryId: "cat-mytho", name: "Mythologie grecque",
+    shortDescription: "Olympiens, titans et héros.",
+    description: "Les dieux de l'Olympe, les Titans, les héros et les créatures des mythes grecs.",
+    visual: { hue: 222, icon: "Landmark", pattern: "waves" }, status: "published", isFeatured: false, popularity: 77, createdAt: "2026-11-10", modes,
+  },
+  {
+    id: "th-hp", slug: "harry-potter", categoryId: "cat-cinema", name: "Harry Potter",
+    shortDescription: "Sorciers, maisons et sortilèges.",
+    description: "Poudlard, ses maisons, ses sortilèges et les personnages de la saga de J.K. Rowling.",
+    visual: { hue: 345, icon: "WandSparkles", pattern: "hex" }, status: "published", isFeatured: false, popularity: 89, createdAt: "2026-10-25", modes,
+  },
+];

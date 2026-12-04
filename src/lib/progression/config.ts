@@ -1,0 +1,98 @@
+/**
+ * Progression formulas (XP, levels, ranks, Elo). Centralised so they can move
+ * to `game_settings` later. Nothing in components should hard-code these.
+ */
+
+export const XP_CONFIG = {
+  /** XP for finishing a solo game, regardless of result. */
+  completionXp: 20,
+  /** XP per correct answer. */
+  perCorrectXp: 10,
+  /** Bonus for a perfect game (all answers correct). */
+  perfectBonusXp: 40,
+  /** XP needed for level n → n+1 is base * n^exponent. */
+  levelBase: 100,
+  levelExponent: 1.35,
+} as const;
+
+export function xpForGame(correctAnswers: number, totalQuestions: number): number {
+  const perfect = totalQuestions > 0 && correctAnswers === totalQuestions;
+  return (
+    XP_CONFIG.completionXp +
+    correctAnswers * XP_CONFIG.perCorrectXp +
+    (perfect ? XP_CONFIG.perfectBonusXp : 0)
+  );
+}
+
+/** XP needed to go from `level` to `level + 1`. */
+export function xpToNext(level: number): number {
+  return Math.round(XP_CONFIG.levelBase * Math.pow(level, XP_CONFIG.levelExponent));
+}
+
+export interface LevelProgress {
+  level: number;
+  xpIntoLevel: number;
+  xpForLevel: number;
+  ratio: number;
+}
+
+export function levelFromXp(totalXp: number): LevelProgress {
+  let level = 1;
+  let remaining = Math.max(0, Math.floor(totalXp));
+  while (remaining >= xpToNext(level)) {
+    remaining -= xpToNext(level);
+    level++;
+  }
+  const xpForLevel = xpToNext(level);
+  return { level, xpIntoLevel: remaining, xpForLevel, ratio: remaining / xpForLevel };
+}
+
+/* ------------------------------------------------------------------ */
+/* Competitive ranks (per theme, driven by MMR only — never by XP).     */
+/* ------------------------------------------------------------------ */
+
+export type RankId =
+  | "bronze"
+  | "silver"
+  | "gold"
+  | "platinum"
+  | "diamond"
+  | "master"
+  | "grandmaster"
+  | "legend";
+
+export interface RankDef {
+  id: RankId;
+  name: string;
+  minMmr: number;
+  /** CSS colour used by the emblem. */
+  color: string;
+  /** Number of sides of the emblem polygon: shape grows with prestige. */
+  sides: number;
+}
+
+export const RANKS: readonly RankDef[] = [
+  { id: "bronze", name: "Bronze", minMmr: 0, color: "#B7794A", sides: 3 },
+  { id: "silver", name: "Argent", minMmr: 1100, color: "#A9B4C4", sides: 4 },
+  { id: "gold", name: "Or", minMmr: 1250, color: "#E3B341", sides: 5 },
+  { id: "platinum", name: "Platine", minMmr: 1400, color: "#4FC1B0", sides: 6 },
+  { id: "diamond", name: "Diamant", minMmr: 1550, color: "#6AA8F7", sides: 6 },
+  { id: "master", name: "Maître", minMmr: 1700, color: "#A78BFA", sides: 8 },
+  { id: "grandmaster", name: "Grand Maître", minMmr: 1850, color: "#F0607A", sides: 8 },
+  { id: "legend", name: "Légende", minMmr: 2000, color: "#EAB308", sides: 12 },
+] as const;
+
+export const ELO_CONFIG = {
+  startingMmr: 1000,
+  kFactor: 32,
+} as const;
+
+export function rankForMmr(mmr: number): RankDef {
+  return [...RANKS].reverse().find((r) => mmr >= r.minMmr) ?? RANKS[0];
+}
+
+/** Elo update. `result` is 1 for a win, 0.5 for a draw, 0 for a loss. */
+export function eloDelta(playerMmr: number, opponentMmr: number, result: 0 | 0.5 | 1): number {
+  const expected = 1 / (1 + Math.pow(10, (opponentMmr - playerMmr) / 400));
+  return Math.round(ELO_CONFIG.kFactor * (result - expected));
+}

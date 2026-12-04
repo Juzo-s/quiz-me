@@ -1,26 +1,151 @@
 @import "tailwindcss";
 
+/*
+ * Quiz Me design tokens. See docs/DESIGN_SYSTEM.md.
+ * Dark is the default; `.light` on <html> switches the palette.
+ */
+
+@custom-variant light (&:where(.light, .light *));
+@custom-variant collapsed (&:where(.sb-collapsed, .sb-collapsed *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --qm-bg: #0d0f14;
+  --qm-sidebar: #11141b;
+  --qm-surface: #181c25;
+  --qm-surface-hover: #202532;
+  --qm-surface-sunken: #12151c;
+  --qm-border: #292e3a;
+  --qm-border-strong: #383e4d;
+  --qm-primary: #8b5cf6;
+  --qm-primary-hover: #7c3aed;
+  --qm-primary-soft: rgb(139 92 246 / 0.14);
+  --qm-primary-fg: #ffffff;
+  --qm-fg: #f4f4f5;
+  --qm-muted: #9299aa;
+  --qm-subtle: #646b7c;
+  --qm-success: #22c55e;
+  --qm-success-soft: rgb(34 197 94 / 0.14);
+  --qm-error: #ef4444;
+  --qm-error-soft: rgb(239 68 68 / 0.14);
+  --qm-legendary: #eab308;
+  --qm-legendary-soft: rgb(234 179 8 / 0.14);
+  --qm-cover-l: 22%;
+  --qm-cover-l2: 30%;
+  --qm-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+.light {
+  --qm-bg: #f5f6fa;
+  --qm-sidebar: #ffffff;
+  --qm-surface: #ffffff;
+  --qm-surface-hover: #f0f1f6;
+  --qm-surface-sunken: #eceef4;
+  --qm-border: #e2e4eb;
+  --qm-border-strong: #cfd3dd;
+  --qm-primary: #7c3aed;
+  --qm-primary-hover: #6d28d9;
+  --qm-primary-soft: rgb(124 58 237 / 0.1);
+  --qm-fg: #12141a;
+  --qm-muted: #5d6474;
+  --qm-subtle: #8a91a1;
+  --qm-success: #16a34a;
+  --qm-error: #dc2626;
+  --qm-legendary: #ca8a04;
+  --qm-cover-l: 42%;
+  --qm-cover-l2: 50%;
+  --qm-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 24px -16px rgb(16 24 40 / 0.18);
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--qm-bg);
+  --color-sidebar: var(--qm-sidebar);
+  --color-surface: var(--qm-surface);
+  --color-surface-hover: var(--qm-surface-hover);
+  --color-surface-sunken: var(--qm-surface-sunken);
+  --color-border: var(--qm-border);
+  --color-border-strong: var(--qm-border-strong);
+  --color-primary: var(--qm-primary);
+  --color-primary-hover: var(--qm-primary-hover);
+  --color-primary-soft: var(--qm-primary-soft);
+  --color-primary-fg: var(--qm-primary-fg);
+  --color-fg: var(--qm-fg);
+  --color-muted: var(--qm-muted);
+  --color-subtle: var(--qm-subtle);
+  --color-success: var(--qm-success);
+  --color-success-soft: var(--qm-success-soft);
+  --color-error: var(--qm-error);
+  --color-error-soft: var(--qm-error-soft);
+  --color-legendary: var(--qm-legendary);
+  --color-legendary-soft: var(--qm-legendary-soft);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  --shadow-card: var(--qm-shadow);
+
+  --animate-fade-in: qm-fade-in 160ms ease-out;
+  --animate-pop: qm-pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --animate-shake: qm-shake 280ms ease-in-out;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes qm-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes qm-pop {
+  0% { transform: scale(0.96); }
+  60% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+@keyframes qm-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--qm-primary-soft);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Thin, discreet scrollbars for horizontal rails. */
+.qm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+@keyframes qm-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }

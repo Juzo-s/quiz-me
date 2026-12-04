@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.1.0 — 2026-12-04 — Phase 1
+### Ajouté
+- Projet Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4, Radix UI, Lucide, Vitest.
+- Design system : tokens clair/sombre, composants de base, couvertures de thème génératives, emblèmes de rang.
+- Logo Quiz Me redessiné en SVG d'après le logo fourni ; favicon.
+- Layout : sidebar réductible (état mémorisé), header avec recherche instantanée (raccourci `/`), solde QP, notifications, menu du compte ; navigation mobile avec feuille « Plus ».
+- Pages : Accueil, Explorer, Thème (`/quiz/[slug]`), Profil, Paramètres, et pages « à venir » (Classements, Missions, Amis, Boutique) indiquant leur phase.
+- Partie solo (`/play/[slug]`) : API serveur autoritaire, chronomètre serveur, score 500–1000, réponses verrouillées, révélation, résultats et récapitulatif.
+- Sélection des questions configurable (distribution, repli, anti-répétition).
+- Données de démo : 11 catégories, 12 thèmes, 192 questions ; 6 joueurs fictifs étiquetés.
+- 23 tests unitaires (score, sélection, moteur, progression).
+- Documentation : README, CLAUDE.md, docs/*.
