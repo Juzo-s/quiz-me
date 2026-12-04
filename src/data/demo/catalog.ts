@@ -41,6 +41,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 28, icon: "Leaf", pattern: "diagonal", imageUrl: "/covers/naruto.webp", imagePosition: "70% 65%" }, status: "published", isFeatured: false, popularity: 91, createdAt: "2026-09-15", modes,
   },
   {
+    id: "th-bleach", slug: "bleach", categoryId: "cat-anime", name: "Bleach",
+    shortDescription: "Shinigami, Hollow et zanpakutô.",
+    description: "Le Gotei 13, les Arrancar et les Quincy du manga de Tite Kubo.",
+    visual: { hue: 20, icon: "Swords", pattern: "diagonal" }, status: "published", isFeatured: false, popularity: 84, createdAt: "2026-12-04", modes,
+  },
+  {
     id: "th-pokemon", slug: "pokemon", categoryId: "cat-gaming", name: "Pokémon",
     shortDescription: "Types, évolutions et régions.",
     description: "Types, évolutions, régions et histoire de la licence depuis 1996.",
