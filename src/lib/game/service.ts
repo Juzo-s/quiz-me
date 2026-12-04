@@ -37,6 +37,7 @@ export function createGameService(store: SessionStore = memorySessionStore, cloc
         questions,
         now: clock(),
         timeLimitSeconds: cfg.timeLimitSeconds,
+        readingDelayMs: cfg.readingDelayMs,
       });
       store.set(session);
       return {

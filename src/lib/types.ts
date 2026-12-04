@@ -74,6 +74,8 @@ export interface Question {
 /** A question as it may be sent to the browser: never contains the answer. */
 export interface PublicQuestion {
   index: number;
+  /** Show the prompt alone for this long; answers open afterwards. */
+  readingDelayMs: number;
   prompt: string;
   difficulty: Difficulty;
   imageUrl?: string;

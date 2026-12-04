@@ -11,6 +11,11 @@ export const GAME_CONFIG = {
     timeLimitSeconds: 10,
     /** Seconds of "3, 2, 1" before the first question. */
     countdownSeconds: 3,
+    /**
+     * The question is shown alone for this long before the answers appear and
+     * the timer starts. The server opens the answer window only after it.
+     */
+    readingDelayMs: 1500,
     /** Target difficulty mix for a classic game (sums to questionCount). */
     difficultyDistribution: {
       easy: 2,
@@ -29,6 +34,11 @@ export const GAME_CONFIG = {
    * boundary, i.e. they still need responseTime < timeLimit after correction.
    */
   latencyGraceMs: 750,
+  /**
+   * Clock skew tolerated on early answers (client timer started a bit before
+   * the server window opened). Earlier answers are rejected, not scored.
+   */
+  earlyToleranceMs: 250,
   /** In-memory sessions are discarded after this delay. */
   sessionTtlMs: 30 * 60 * 1000,
 } as const;

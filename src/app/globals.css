@@ -152,3 +152,8 @@
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
+
+@keyframes qm-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

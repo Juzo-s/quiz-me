@@ -5,7 +5,7 @@ import { seededRng } from "@/lib/game/random";
 
 function newGame(now = 0) {
   const questions = getQuestionBank("th-culture").slice(0, 8);
-  return createSoloSession({ id: "g1", themeId: "th-culture", questions, now, rng: seededRng(7), timeLimitSeconds: 10 });
+  return createSoloSession({ id: "g1", themeId: "th-culture", questions, now, rng: seededRng(7), timeLimitSeconds: 10, readingDelayMs: 0 });
 }
 
 describe("solo engine", () => {
@@ -51,6 +51,25 @@ describe("solo engine", () => {
     serveNext(s, 0);
     expect(() => submitAnswer(s, 3, null, 100)).toThrow(GameError);
     expect(() => submitAnswer(s, 0, "nope", 100)).toThrow(GameError);
+  });
+
+  it("opens the answer window only after the reading delay", () => {
+    const questions = getQuestionBank("th-culture").slice(0, 8);
+    const s = createSoloSession({ id: "g2", themeId: "th-culture", questions, now: 0, rng: seededRng(1), timeLimitSeconds: 10, readingDelayMs: 1500 });
+    const q = serveNext(s, 0)!;
+    expect(q.readingDelayMs).toBe(1500);
+    const correct = s.questions[0].correctOptionId;
+    expect(() => submitAnswer(s, 0, correct, 500)).toThrow(GameError);
+    expect(s.questions[0].answer).toBeUndefined();
+    // 2 s after the answers appeared (1.5 s + 2 s) → 900 points
+    expect(submitAnswer(s, 0, correct, 3500)).toMatchObject({ correct: true, points: 900 });
+  });
+
+  it("times out relative to the answer window, not the reading phase", () => {
+    const questions = getQuestionBank("th-culture").slice(0, 8);
+    const s = createSoloSession({ id: "g3", themeId: "th-culture", questions, now: 0, rng: seededRng(1), timeLimitSeconds: 10, readingDelayMs: 1500 });
+    serveNext(s, 0);
+    expect(submitAnswer(s, 0, s.questions[0].correctOptionId, 11_000)).toMatchObject({ correct: true });
   });
 
   it("produces a summary after the last question", () => {

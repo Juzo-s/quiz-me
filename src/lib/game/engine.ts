@@ -27,6 +27,7 @@ interface SessionQuestion {
   /** Options in display order, with per-session ids (do not leak stable ids). */
   options: QuestionOption[];
   correctOptionId: string;
+  /** Server time when the answer window opens (after the reading delay). */
   servedAt?: number;
   answer?: AnswerRecord;
 }
@@ -42,6 +43,8 @@ export interface SoloSession {
   questions: SessionQuestion[];
   current: number;
   status: SessionStatus;
+  /** Question shown alone before answers are accepted. */
+  readingDelayMs: number;
 }
 
 export class GameError extends Error {
@@ -53,6 +56,7 @@ export class GameError extends Error {
       | "wrong_question"
       | "not_started"
       | "invalid_option"
+      | "too_early"
       | "not_finished",
     message?: string,
   ) {
@@ -67,6 +71,7 @@ export function createSoloSession(params: {
   now: number;
   rng?: Rng;
   timeLimitSeconds?: number;
+  readingDelayMs?: number;
 }): SoloSession {
   const rng = params.rng ?? Math.random;
   return {
@@ -75,6 +80,7 @@ export function createSoloSession(params: {
     themeId: params.themeId,
     createdAt: params.now,
     timeLimitSeconds: params.timeLimitSeconds ?? GAME_CONFIG.solo.timeLimitSeconds,
+    readingDelayMs: params.readingDelayMs ?? GAME_CONFIG.solo.readingDelayMs,
     current: -1,
     status: "ready",
     questions: params.questions.map((question) => {
@@ -125,7 +131,7 @@ export function serveNext(s: SoloSession, now: number): PublicQuestion | null {
     return null;
   }
   const q = s.questions[s.current];
-  q.servedAt = now;
+  q.servedAt = now + s.readingDelayMs;
   return toPublic(s, s.current);
 }
 
@@ -133,6 +139,7 @@ export function toPublic(s: SoloSession, index: number): PublicQuestion {
   const q = s.questions[index];
   return {
     index,
+    readingDelayMs: s.readingDelayMs,
     prompt: q.question.prompt,
     difficulty: q.question.difficulty,
     imageUrl: q.question.imageUrl,
@@ -175,6 +182,10 @@ export function submitAnswer(
     duplicate = false;
     if (optionId !== null && !q.options.some((o) => o.id === optionId)) {
       throw new GameError("invalid_option");
+    }
+    // Answers are not accepted while the question is still in its reading phase.
+    if (optionId !== null && now < q.servedAt - GAME_CONFIG.earlyToleranceMs) {
+      throw new GameError("too_early");
     }
     const elapsed = Math.max(0, (now - q.servedAt) / 1000);
     const late = elapsed > s.timeLimitSeconds + graceSeconds();

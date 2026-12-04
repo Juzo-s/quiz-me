@@ -9,6 +9,7 @@ const STATUS: Record<GameError["code"], number> = {
   wrong_question: 409,
   not_started: 409,
   invalid_option: 400,
+  too_early: 425,
   not_finished: 409,
 };
 

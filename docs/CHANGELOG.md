@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 2026-12-04
+### Ajouté
+- Bruitages synthétisés pendant la partie (compte à rebours, tic-tac sous pression, bonne/mauvaise réponse, temps écoulé, fin de partie) et bouton pour couper le son (touche `M`).
+- Temps de lecture de 1,5 s avant l'apparition des réponses, appliqué aussi par le serveur (réponse anticipée refusée).
+### Retiré
+- Récapitulatif des questions sur l'écran de fin.
+
 ## 0.1.1 — 2026-12-04
 ### Modifié
 - Emblèmes de rang : remplacement des polygones par les illustrations fournies (8 rangs détourés en PNG transparents), affichées plus grandes sur la page de thème.

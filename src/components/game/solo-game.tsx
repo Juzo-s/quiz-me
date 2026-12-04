@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Keyboard, RotateCcw, Target, Trophy, WifiOff, X, Zap } from "lucide-react";
+import { ArrowRight, Check, Clock, Keyboard, RotateCcw, Target, Trophy, Volume2, VolumeX, WifiOff, X, Zap } from "lucide-react";
 import { ThemeCover } from "@/components/quiz/theme-cover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { ApiError, gameApi, type AnswerResult, type GameSummary, type StartResponse } from "@/lib/game/client";
 import { playerActions, recentlySeenQuestions, useLocalPlayer } from "@/lib/player/local-store";
+import { sfx, useSoundEnabled } from "@/lib/sound";
 import type { PublicQuestion, ThemeVisual } from "@/lib/types";
 import { cn, DIFFICULTY_LABEL, formatNumber } from "@/lib/utils";
 
@@ -38,7 +39,7 @@ type RetryAction =
 
 const REVEAL_MS = 1800;
 
-export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questionCount: number; timeLimitSeconds: number } }) {
+export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questionCount: number; timeLimitSeconds: number; readingDelayMs: number } }) {
   const player = useLocalPlayer();
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   const [game, setGame] = useState<StartResponse | null>(null);
@@ -73,6 +74,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
           playedAt: new Date().toISOString(),
           questionIds: summary.questions.map((q) => q.questionId),
         });
+        sfx.finish(summary.correctCount / Math.max(1, summary.questionCount));
         setPhase({ kind: "results", summary });
       } catch (err) {
         fail(err, { type: "finish", g });
@@ -86,7 +88,8 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
       try {
         const { question, finished } = await gameApi.next(g.gameId);
         if (!question || finished) return finish(g);
-        setPhase({ kind: "question", q: question, startedAt: performance.now(), pending: null });
+        // The timer starts once the reading delay is over and the answers appear.
+        setPhase({ kind: "question", q: question, startedAt: performance.now() + question.readingDelayMs, pending: null });
       } catch (err) {
         fail(err, { type: "next", g });
       }
@@ -97,6 +100,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
   const start = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
+    sfx.unlock();
     setPhase({ kind: "starting" });
     setScore(0);
     setResults([]);
@@ -105,8 +109,10 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
       setGame(g);
       for (let i = g.countdownSeconds; i > 0; i--) {
         setPhase({ kind: "countdown", value: i });
+        sfx.countdown();
         await new Promise((r) => setTimeout(r, 1000));
       }
+      sfx.go();
       await nextQuestion(g);
     } catch (err) {
       fail(err, { type: "start" });
@@ -120,6 +126,9 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
       busy.current = true;
       try {
         const result = await gameApi.answer(g.gameId, q.index, optionId);
+        if (result.correct) sfx.correct();
+        else if (result.timedOut) sfx.timeout();
+        else sfx.wrong();
         setScore(result.totalScore);
         setResults((r) => [...r.filter((x) => x.index !== result.index), result]);
         setPhase({ kind: "reveal", q, result });
@@ -136,6 +145,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
   const answer = useCallback(
     (optionId: string | null) => {
       if (phase.kind !== "question" || phase.pending !== null || !game || busy.current) return;
+      if (optionId !== null && performance.now() < phase.startedAt) return; // still reading
       setPhase({ ...phase, pending: optionId ?? "__timeout" });
       submit(game, phase.q, optionId);
     },
@@ -173,10 +183,13 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
     return () => clearTimeout(t);
   }, [phase, game, answer]);
 
-  // Keyboard: 1-4 to answer, Enter to start / continue.
+  const [soundOn, toggleSound] = useSoundEnabled();
+
+  // Keyboard: 1-4 to answer, Enter to start / continue, M to mute.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "m" || e.key === "M") return toggleSound();
       if (phase.kind === "question" && /^[1-4]$/.test(e.key)) {
         const opt = phase.q.options[Number(e.key) - 1];
         if (opt) answer(opt.id);
@@ -187,13 +200,13 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, answer, start, advance]);
+  }, [phase, answer, start, advance, toggleSound]);
 
   const total = game?.questionCount ?? config.questionCount;
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-4 pb-8 pt-4 md:pt-6">
-      <TopBar theme={theme} phase={phase} score={score} />
+      <TopBar theme={theme} phase={phase} score={score} soundOn={soundOn} onToggleSound={toggleSound} />
 
       {(phase.kind === "question" || phase.kind === "reveal") && (
         <Segments total={total} current={phase.q.index} results={results} />
@@ -216,6 +229,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
             q={phase.q}
             total={total}
             timeLimit={game.timeLimitSeconds}
+            readingDelayMs={phase.q.readingDelayMs}
             pending={phase.kind === "question" ? phase.pending : null}
             result={phase.kind === "reveal" ? phase.result : null}
             onAnswer={(id) => answer(id)}
@@ -244,7 +258,9 @@ function Center({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-col items-center justify-center text-center animate-fade-in">{children}</div>;
 }
 
-function TopBar({ theme, phase, score }: { theme: ThemeInfo; phase: Phase; score: number }) {
+function TopBar({
+  theme, phase, score, soundOn, onToggleSound,
+}: { theme: ThemeInfo; phase: Phase; score: number; soundOn: boolean; onToggleSound: () => void }) {
   const playing = phase.kind === "question" || phase.kind === "reveal" || phase.kind === "countdown";
   return (
     <div className="flex items-center gap-3">
@@ -260,8 +276,18 @@ function TopBar({ theme, phase, score }: { theme: ThemeInfo; phase: Phase; score
         <p className="truncate text-sm font-medium">{theme.name}</p>
         <p className="text-xs text-muted">Solo</p>
       </div>
+      <button
+        type="button"
+        onClick={onToggleSound}
+        aria-pressed={!soundOn}
+        aria-label={soundOn ? "Couper le son (M)" : "Activer le son (M)"}
+        title={soundOn ? "Couper le son (M)" : "Activer le son (M)"}
+        className="flex size-9 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-hover hover:text-fg"
+      >
+        {soundOn ? <Volume2 className="size-[18px]" /> : <VolumeX className="size-[18px]" />}
+      </button>
       {(phase.kind === "question" || phase.kind === "reveal") && (
-        <div className="text-right" aria-live="polite">
+        <div className="min-w-16 text-right" aria-live="polite">
           <p className="text-[11px] uppercase tracking-wide text-subtle">Score</p>
           <p className="text-lg font-semibold tabular-nums leading-tight">{formatNumber(score)}</p>
         </div>
@@ -289,7 +315,7 @@ function Segments({ total, current, results }: { total: number; current: number;
   );
 }
 
-function Intro({ theme, config, onStart }: { theme: ThemeInfo; config: { questionCount: number; timeLimitSeconds: number }; onStart: () => void }) {
+function Intro({ theme, config, onStart }: { theme: ThemeInfo; config: { questionCount: number; timeLimitSeconds: number; readingDelayMs: number }; onStart: () => void }) {
   return (
     <div className="mx-auto w-full max-w-md animate-fade-in">
       <ThemeCover visual={theme.visual} name={theme.name} className="aspect-[16/9] w-full rounded-xl border border-border" />
@@ -297,10 +323,13 @@ function Intro({ theme, config, onStart }: { theme: ThemeInfo; config: { questio
       <p className="mt-1 text-sm text-muted">Partie solo classique</p>
       <ul className="mt-5 space-y-2.5 text-sm">
         <li className="flex items-center gap-3"><Target className="size-4 text-primary" /> {config.questionCount} questions, de facile à expert</li>
-        <li className="flex items-center gap-3"><Clock className="size-4 text-primary" /> {config.timeLimitSeconds} secondes par question, une seule réponse</li>
+        <li className="flex items-center gap-3">
+          <Clock className="size-4 text-primary" />
+          {(config.readingDelayMs / 1000).toLocaleString("fr-FR")} s pour lire, puis {config.timeLimitSeconds} s pour répondre, une seule réponse
+        </li>
         <li className="flex items-center gap-3"><Zap className="size-4 text-primary" /> 500 à 1 000 points par bonne réponse selon ta rapidité</li>
         <li className="hidden items-center gap-3 sm:flex">
-          <Keyboard className="size-4 text-primary" /> Réponds avec <Kbd>1</Kbd><Kbd>2</Kbd><Kbd>3</Kbd><Kbd>4</Kbd>
+          <Keyboard className="size-4 text-primary" /> Réponds avec <Kbd>1</Kbd><Kbd>2</Kbd><Kbd>3</Kbd><Kbd>4</Kbd>, son avec <Kbd>M</Kbd>
         </li>
       </ul>
       <Button size="lg" className="mt-6 w-full" onClick={onStart} autoFocus>
@@ -314,16 +343,27 @@ function Intro({ theme, config, onStart }: { theme: ThemeInfo; config: { questio
 }
 
 function QuestionView({
-  q, total, timeLimit, pending, result, onAnswer, onNext,
+  q, total, timeLimit, readingDelayMs, pending, result, onAnswer, onNext,
 }: {
   q: PublicQuestion;
   total: number;
   timeLimit: number;
+  readingDelayMs: number;
   pending: string | null;
   result: AnswerResult | null;
   onAnswer: (id: string) => void;
   onNext: () => void;
 }) {
+  const [open, setOpen] = useState(readingDelayMs <= 0);
+  useEffect(() => {
+    if (open) return;
+    const t = setTimeout(() => {
+      setOpen(true);
+      sfx.reveal();
+    }, readingDelayMs);
+    return () => clearTimeout(t);
+  }, [open, readingDelayMs]);
+
   const locked = pending !== null || result !== null;
   return (
     <div className="animate-fade-in">
@@ -334,11 +374,16 @@ function QuestionView({
         <Badge variant={q.difficulty === "expert" ? "legendary" : "neutral"}>{DIFFICULTY_LABEL[q.difficulty]}</Badge>
       </div>
 
-      <Timer timeLimit={timeLimit} running={!locked} />
+      <Timer timeLimit={timeLimit} running={open && !locked} reading={!open} readingDelayMs={readingDelayMs} />
 
       <h2 className="mt-6 min-h-[3.5rem] text-xl font-semibold leading-snug tracking-tight md:text-2xl">{q.prompt}</h2>
 
-      <div className="mt-6 grid gap-2.5 md:grid-cols-2" role="group" aria-label="Réponses">
+      <div
+        className={cn("mt-6 grid gap-2.5 transition-opacity duration-200 md:grid-cols-2", open ? "opacity-100" : "pointer-events-none opacity-0")}
+        role="group"
+        aria-label="Réponses"
+        aria-hidden={!open}
+      >
         {q.options.map((o, i) => {
           const isChosen = (result ? result.chosenOptionId : pending) === o.id;
           const isCorrect = result?.correctOptionId === o.id;
@@ -347,7 +392,7 @@ function QuestionView({
             <button
               key={o.id}
               type="button"
-              disabled={locked}
+              disabled={locked || !open}
               onClick={() => onAnswer(o.id)}
               aria-keyshortcuts={String(i + 1)}
               className={cn(
@@ -396,16 +441,25 @@ function QuestionView({
   );
 }
 
-function Timer({ timeLimit, running }: { timeLimit: number; running: boolean }) {
+function Timer({
+  timeLimit, running, reading, readingDelayMs,
+}: { timeLimit: number; running: boolean; reading: boolean; readingDelayMs: number }) {
   const [left, setLeft] = useState(timeLimit);
   const start = useRef(0);
+  const lastTick = useRef<number | null>(null);
 
   useEffect(() => {
     if (!running) return;
     if (!start.current) start.current = performance.now();
     const id = setInterval(() => {
-      setLeft(Math.max(0, timeLimit - (performance.now() - start.current) / 1000));
-    }, 100);
+      const l = Math.max(0, timeLimit - (performance.now() - start.current) / 1000);
+      setLeft(l);
+      const sec = Math.ceil(l);
+      if (sec !== lastTick.current && sec < timeLimit) {
+        lastTick.current = sec;
+        sfx.tick(sec);
+      }
+    }, 50);
     return () => clearInterval(id);
   }, [running, timeLimit]);
 
@@ -413,13 +467,24 @@ function Timer({ timeLimit, running }: { timeLimit: number; running: boolean }) 
   return (
     <div className="mt-3 flex items-center gap-3">
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-hover">
-        <div
-          className={cn("h-full origin-left rounded-full", urgent ? "bg-error" : "bg-primary")}
-          style={{ animation: `qm-timer ${timeLimit}s linear forwards`, animationPlayState: running ? "running" : "paused" }}
-        />
+        {reading ? (
+          // Reading phase: a thin bar fills up until the answers appear.
+          <div
+            className="h-full origin-left rounded-full bg-fg/25"
+            style={{ animation: `qm-fill ${readingDelayMs}ms linear forwards` }}
+          />
+        ) : (
+          <div
+            className={cn("h-full origin-left rounded-full", urgent ? "bg-error" : "bg-primary")}
+            style={{ animation: `qm-timer ${timeLimit}s linear forwards`, animationPlayState: running ? "running" : "paused" }}
+          />
+        )}
       </div>
-      <span className={cn("w-10 text-right font-mono text-sm tabular-nums", urgent ? "text-error" : "text-muted")} aria-label={`${Math.ceil(left)} secondes restantes`}>
-        {Math.ceil(left)}s
+      <span
+        className={cn("w-14 text-right font-mono text-sm tabular-nums", reading ? "text-subtle" : urgent ? "animate-pulse text-error" : "text-muted")}
+        aria-label={reading ? "Lecture de la question" : `${Math.ceil(left)} secondes restantes`}
+      >
+        {reading ? "Lis…" : `${Math.ceil(left)}s`}
       </span>
     </div>
   );
@@ -463,35 +528,6 @@ function Results({ theme, summary, onReplay }: { theme: ThemeInfo; summary: Game
         </Button>
       </div>
 
-      <h3 className="mt-8 text-sm font-semibold">Récapitulatif</h3>
-      <ol className="mt-3 space-y-2">
-        {summary.questions.map((q, i) => {
-          const correct = q.options.find((o) => o.id === q.correctOptionId)?.text;
-          const chosen = q.options.find((o) => o.id === q.chosenOptionId)?.text;
-          return (
-            <li key={q.questionId} className="rounded-lg border border-border bg-surface px-3.5 py-3">
-              <div className="flex items-start gap-3">
-                <span className={cn("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full", q.correct ? "bg-success text-white" : "bg-error text-white")}>
-                  {q.correct ? <Check className="size-3" /> : <X className="size-3" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm">
-                    <span className="text-muted">{i + 1}. </span>{q.prompt}
-                  </p>
-                  <p className="mt-1 text-[13px] text-success">{correct}</p>
-                  {!q.correct && (
-                    <p className="text-[13px] text-muted">
-                      {q.timedOut ? "Pas de réponse" : <>Ta réponse : <span className="text-error">{chosen}</span></>}
-                    </p>
-                  )}
-                  {q.explanation && <p className="mt-1 text-xs text-subtle">{q.explanation}</p>}
-                </div>
-                <span className="text-sm font-medium tabular-nums">{q.points ? `+${formatNumber(q.points)}` : "0"}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
 }

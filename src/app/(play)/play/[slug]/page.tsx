@@ -22,7 +22,11 @@ export default async function PlayPage({ params }: PageProps<"/play/[slug]">) {
   return (
     <SoloGame
       theme={{ id: theme.id, slug: theme.slug, name: theme.name, visual: theme.visual, questionCount: theme.questionCount }}
-      config={{ questionCount: GAME_CONFIG.solo.questionCount, timeLimitSeconds: GAME_CONFIG.solo.timeLimitSeconds }}
+      config={{
+        questionCount: GAME_CONFIG.solo.questionCount,
+        timeLimitSeconds: GAME_CONFIG.solo.timeLimitSeconds,
+        readingDelayMs: GAME_CONFIG.solo.readingDelayMs,
+      }}
     />
   );
 }
