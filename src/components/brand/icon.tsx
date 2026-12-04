@@ -1,5 +1,5 @@
 import {
-  Anchor, BookOpen, CircleDot, Clapperboard, Cpu, FlaskConical, Gamepad2, Globe, Goal, Hand,
+  Anchor, BookOpen, Car, CircleDot, Clapperboard, Cpu, FlaskConical, Gamepad2, Globe, Goal, Hand,
   HelpCircle, Landmark, Leaf, Lightbulb, Music, Pickaxe, Pyramid, Scroll, Swords, Trophy, WandSparkles,
   type LucideIcon, type LucideProps,
 } from "lucide-react";
@@ -9,7 +9,7 @@ import {
  * administrable without shipping every Lucide icon to the browser.
  */
 const REGISTRY: Record<string, LucideIcon> = {
-  Anchor, BookOpen, CircleDot, Clapperboard, Cpu, FlaskConical, Gamepad2, Globe, Goal, Hand,
+  Anchor, BookOpen, Car, CircleDot, Clapperboard, Cpu, FlaskConical, Gamepad2, Globe, Goal, Hand,
   Landmark, Leaf, Lightbulb, Music, Pickaxe, Pyramid, Scroll, Swords, Trophy, WandSparkles,
 };
 

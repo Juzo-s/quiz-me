@@ -77,6 +77,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 352, icon: "Swords", pattern: "diagonal", imageUrl: "/covers/valorant.webp", imagePosition: "40% 30%" }, status: "published", isFeatured: false, popularity: 85, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-voiture", slug: "voiture", categoryId: "cat-tech", name: "Voiture",
+    shortDescription: "Marques, mécanique et sport auto.",
+    description: "Constructeurs, modèles mythiques, mécanique, sport automobile et Code de la route.",
+    visual: { hue: 220, icon: "Car", pattern: "diagonal", imageUrl: "/covers/voiture.webp", imagePosition: "70% 55%" }, status: "published", isFeatured: false, popularity: 80, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",

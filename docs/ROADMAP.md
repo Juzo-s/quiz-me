@@ -14,7 +14,7 @@ Légende : ✅ fait et testé · 🟡 partiel · ⏳ à faire
 - ⏳ Anglais (phase 2, avec `question_translations`)
 
 ## Contenu (en continu)
-- 🟡 Thèmes complets (~200 questions et cover) : Football ✅, Pokémon ✅, Basketball ✅, Jujutsu Kaisen ✅, Naruto ✅, One Piece ✅, Bleach ✅, Dragon Ball ✅, League of Legends ✅, Valorant ✅ ; 25 autres thèmes demandés à suivre, un par un.
+- 🟡 Thèmes complets (~200 questions et cover) : Football ✅, Pokémon ✅, Basketball ✅, Jujutsu Kaisen ✅, Naruto ✅, One Piece ✅, Bleach ✅, Dragon Ball ✅, League of Legends ✅, Valorant ✅, Voiture ✅ ; 25 autres thèmes demandés à suivre, un par un.
 
 ## Phase 2 — Authentification & base de données (en cours de validation)
 - ✅ Migrations versionnées, RLS, seed (12 thèmes / 192 questions en base)
