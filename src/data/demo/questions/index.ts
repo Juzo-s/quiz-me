@@ -1,6 +1,7 @@
 import type { Question } from "@/lib/types";
 import { buildQuestions, d } from "./build";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
+import { POKEMON_QUESTIONS } from "./themes/pokemon";
 
 /**
  * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
@@ -70,24 +71,7 @@ export const DEMO_QUESTIONS: Question[] = [
     [X, "Quel est le nom du grand crapaud chef que Jiraiya et Naruto invoquent ?", "Gamabunta", ["Manda", "Katsuyu", "Enma"]],
   ]),
 
-  ...buildQuestions("th-pokemon", "Jeux Pokémon (Game Freak / Nintendo / The Pokémon Company)", [
-    [E, "Quel Pokémon accompagne Sacha dans l'anime ?", "Pikachu", ["Évoli", "Salamèche", "Rondoudou"]],
-    [E, "De quel type est Salamèche ?", "Feu", ["Eau", "Plante", "Électrik"]],
-    [E, "Quel objet sert à capturer les Pokémon sauvages ?", "La Poké Ball", ["La Pokéflûte", "Le Pokédex", "La Super Potion"]],
-    [E, "Quel Pokémon porte le numéro 001 du Pokédex national ?", "Bulbizarre", ["Pikachu", "Mew", "Arceus"]],
-    [M, "En quel Pokémon Carapuce évolue-t-il ?", "Carabaffe", ["Tortank", "Reptincel", "Herbizarre"]],
-    [M, "Parmi ces types, lequel est super efficace contre le type Eau ?", "Plante", ["Feu", "Sol", "Roche"]],
-    [M, "Dans quelle région se déroulent Pokémon Rouge et Bleu ?", "Kanto", ["Johto", "Hoenn", "Sinnoh"]],
-    [M, "En quelle année les premiers jeux Pokémon sont-ils sortis au Japon ?", "1996", ["1994", "1998", "1999"]],
-    [M, "Quel Pokémon porte le numéro 150 du Pokédex national ?", "Mewtwo", ["Mew", "Dracolosse", "Artikodin"]],
-    [M, "Combien de Pokémon comptait le Pokédex de la première génération ?", "151", ["100", "150", "251"]],
-    [H, "Quel type est totalement immunisé contre les attaques de type Normal ?", "Spectre", ["Ténèbres", "Acier", "Psy"]],
-    [H, "Quel type a été introduit avec la sixième génération (Pokémon X et Y) ?", "Fée", ["Acier", "Ténèbres", "Dragon"]],
-    [H, "Quel objet fait évoluer Évoli en Pyroli ?", "La Pierre Feu", ["La Pierre Eau", "La Pierre Foudre", "La Pierre Lune"]],
-    [H, "Comment s'appelle le professeur Pokémon de Kanto dans la version française ?", "Le Professeur Chen", ["Le Professeur Orme", "Le Professeur Sorbier", "Le Professeur Platane"]],
-    [X, "Quel studio développe les jeux Pokémon de la série principale ?", "Game Freak", ["Creatures Inc.", "HAL Laboratory", "Intelligent Systems"]],
-    [X, "Dans quelle ville le joueur commence-t-il Pokémon Rouge et Bleu ?", "Bourg Palette", ["Jadielle", "Argenta", "Azuria"]],
-  ]),
+  ...POKEMON_QUESTIONS,
 
   ...buildQuestions("th-minecraft", "Minecraft (Mojang Studios) et wiki officiel", [
     [E, "Quelle créature verte s'approche en silence avant d'exploser ?", "Le Creeper", ["Le Zombie", "L'Enderman", "Le Squelette"]],
