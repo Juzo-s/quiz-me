@@ -107,6 +107,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 12, icon: "Scroll", pattern: "rings", imageUrl: "/covers/histoire.webp", imagePosition: "50% 35%" }, status: "published", isFeatured: false, popularity: 84, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-anatomie", slug: "anatomie", categoryId: "cat-sciences", name: "Anatomie",
+    shortDescription: "Os, muscles et organes.",
+    description: "Le corps humain : squelette, muscles, organes, systèmes et grands noms de l'anatomie.",
+    visual: { hue: 8, icon: "FlaskConical", pattern: "waves", imageUrl: "/covers/anatomie.webp", imagePosition: "20% 40%" }, status: "published", isFeatured: false, popularity: 78, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",
