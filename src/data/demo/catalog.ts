@@ -68,7 +68,7 @@ export const DEMO_THEMES: QuizTheme[] = [
     id: "th-basketball", slug: "basketball", categoryId: "cat-sport", name: "Basketball",
     shortDescription: "NBA, Jeux olympiques et légendes.",
     description: "Règles, finales NBA, records, légendes et parcours de l'équipe de France.",
-    visual: { hue: 22, icon: "Trophy", pattern: "rings" }, status: "published", isFeatured: false, popularity: 85, createdAt: "2026-12-04", modes,
+    visual: { hue: 22, icon: "Trophy", pattern: "rings", imageUrl: "/covers/basketball.webp", imagePosition: "50% 35%" }, status: "published", isFeatured: false, popularity: 85, createdAt: "2026-12-04", modes,
   },
   {
     id: "th-egypte", slug: "egypte-antique", categoryId: "cat-histoire", name: "Égypte antique",
