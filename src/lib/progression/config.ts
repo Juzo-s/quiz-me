@@ -67,19 +67,19 @@ export interface RankDef {
   minMmr: number;
   /** CSS colour used by the emblem. */
   color: string;
-  /** Number of sides of the emblem polygon: shape grows with prestige. */
-  sides: number;
+  /** Emblem artwork (transparent PNG). */
+  image: string;
 }
 
 export const RANKS: readonly RankDef[] = [
-  { id: "bronze", name: "Bronze", minMmr: 0, color: "#B7794A", sides: 3 },
-  { id: "silver", name: "Argent", minMmr: 1100, color: "#A9B4C4", sides: 4 },
-  { id: "gold", name: "Or", minMmr: 1250, color: "#E3B341", sides: 5 },
-  { id: "platinum", name: "Platine", minMmr: 1400, color: "#4FC1B0", sides: 6 },
-  { id: "diamond", name: "Diamant", minMmr: 1550, color: "#6AA8F7", sides: 6 },
-  { id: "master", name: "Maître", minMmr: 1700, color: "#A78BFA", sides: 8 },
-  { id: "grandmaster", name: "Grand Maître", minMmr: 1850, color: "#F0607A", sides: 8 },
-  { id: "legend", name: "Légende", minMmr: 2000, color: "#EAB308", sides: 12 },
+  { id: "bronze", name: "Bronze", minMmr: 0, color: "#B7794A", image: "/ranks/bronze.png" },
+  { id: "silver", name: "Argent", minMmr: 1100, color: "#A9B4C4", image: "/ranks/silver.png" },
+  { id: "gold", name: "Or", minMmr: 1250, color: "#E3B341", image: "/ranks/gold.png" },
+  { id: "platinum", name: "Platine", minMmr: 1400, color: "#4FC1B0", image: "/ranks/platinum.png" },
+  { id: "diamond", name: "Diamant", minMmr: 1550, color: "#6AA8F7", image: "/ranks/diamond.png" },
+  { id: "master", name: "Maître", minMmr: 1700, color: "#A78BFA", image: "/ranks/master.png" },
+  { id: "grandmaster", name: "Grand Maître", minMmr: 1850, color: "#F0607A", image: "/ranks/grandmaster.png" },
+  { id: "legend", name: "Légende", minMmr: 2000, color: "#EAB308", image: "/ranks/legend.png" },
 ] as const;
 
 export const ELO_CONFIG = {

@@ -29,6 +29,7 @@
   --qm-error-soft: rgb(239 68 68 / 0.14);
   --qm-legendary: #eab308;
   --qm-legendary-soft: rgb(234 179 8 / 0.14);
+  --qm-emblem-backdrop: transparent;
   --qm-cover-l: 22%;
   --qm-cover-l2: 30%;
   --qm-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.6);
@@ -52,6 +53,7 @@
   --qm-success: #16a34a;
   --qm-error: #dc2626;
   --qm-legendary: #ca8a04;
+  --qm-emblem-backdrop: #161925;
   --qm-cover-l: 42%;
   --qm-cover-l2: 50%;
   --qm-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 24px -16px rgb(16 24 40 / 0.18);
@@ -79,6 +81,7 @@
   --color-error-soft: var(--qm-error-soft);
   --color-legendary: var(--qm-legendary);
   --color-legendary-soft: var(--qm-legendary-soft);
+  --color-emblem-backdrop: var(--qm-emblem-backdrop);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;

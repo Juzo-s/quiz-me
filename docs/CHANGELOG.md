@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-12-04
+### Modifié
+- Emblèmes de rang : remplacement des polygones par les illustrations fournies (8 rangs détourés en PNG transparents), affichées plus grandes sur la page de thème.
+
 ## 0.1.0 — 2026-12-04 — Phase 1
 ### Ajouté
 - Projet Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4, Radix UI, Lucide, Vitest.

@@ -129,7 +129,7 @@ export default async function ThemePage({ params }: PageProps<"/quiz/[slug]">) {
                       </td>
                       <td className="hidden px-3 py-2.5 sm:table-cell">
                         <span className="flex items-center gap-1.5 text-[13px]">
-                          <RankEmblem rank={row.rank} className="size-5" /> {row.rank.name}
+                          <RankEmblem rank={row.rank} className="size-8" /> {row.rank.name}
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-right font-medium tabular-nums">{formatNumber(row.mmr)}</td>
@@ -151,7 +151,7 @@ export default async function ThemePage({ params }: PageProps<"/quiz/[slug]">) {
             <ul className="mt-3 grid grid-cols-4 gap-2">
               {RANKS.map((r) => (
                 <li key={r.id} className="flex flex-col items-center gap-1 text-center">
-                  <RankEmblem rank={r} className="size-7" />
+                  <RankEmblem rank={r} className="size-12" />
                   <span className="text-[10.5px] leading-tight text-muted">{r.name}</span>
                 </li>
               ))}

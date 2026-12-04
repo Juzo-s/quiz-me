@@ -38,7 +38,7 @@ Logo redessiné en vecteur à partir du logo fourni (`docs/brand/quizme-logo-sou
 Générées : teinte du thème + motif (grille, points, diagonales, anneaux, vagues, hexagones) + icône Lucide + initiales. Aucune illustration tierce.
 
 ## Rangs
-Emblème polygonal dont le nombre de côtés augmente avec le prestige (triangle Bronze → dodécagone Légende), une couleur par rang.
+Emblèmes fournis par le porteur du projet (`docs/brand/ranks-source.png`), détourés en PNG transparents dans `public/ranks/` (256 px). Le libellé vient toujours du site (`RANKS` dans `src/lib/progression/config.ts`), jamais de l'image. En mode clair, l'emblème est posé sur un petit fond sombre (`bg-emblem-backdrop`) car l'illustration est conçue pour un fond sombre. « Non classé » reste un contour en pointillés.
 
 ## États
 Chaque écran gère : chargement (squelettes), vide (`EmptyState`), erreur (`error.tsx`, écran d'erreur de jeu avec « Réessayer »), désactivé (avec la phase indiquée).

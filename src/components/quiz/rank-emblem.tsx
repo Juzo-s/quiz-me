@@ -1,24 +1,31 @@
+import Image from "next/image";
 import type { RankDef } from "@/lib/progression/config";
 import { cn } from "@/lib/utils";
 
-/** Rank emblem: polygon whose number of sides grows with prestige. */
+/**
+ * Rank emblem. Artwork supplied by the project owner (docs/brand/ranks-source.png),
+ * cut out to transparent PNGs in /public/ranks. The art is drawn for dark
+ * backgrounds, so in light mode it sits on a small dark backdrop.
+ * `rank = null` renders the "unranked" outline.
+ */
 export function RankEmblem({ rank, className }: { rank: RankDef | null; className?: string }) {
-  const color = rank?.color ?? "var(--color-subtle)";
-  const sides = rank?.sides ?? 4;
-  const pts = polygon(sides, 11, 12, 12);
-  const inner = polygon(sides, 6.5, 12, 12);
+  if (!rank) {
+    return (
+      <svg viewBox="0 0 24 24" className={cn("size-6", className)} role="img" aria-label="Non classé">
+        <path
+          d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z"
+          fill="none"
+          stroke="var(--color-subtle)"
+          strokeWidth="1.5"
+          strokeDasharray="2 2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
   return (
-    <svg viewBox="0 0 24 24" className={cn("size-6", className)} role="img" aria-label={rank ? `Rang ${rank.name}` : "Non classé"}>
-      <polygon points={pts} fill={rank ? `color-mix(in srgb, ${color} 18%, transparent)` : "none"} stroke={color} strokeWidth="1.5" strokeLinejoin="round" strokeDasharray={rank ? undefined : "2 2"} />
-      {rank && <polygon points={inner} fill={color} />}
-      {rank?.id === "legend" && <circle cx="12" cy="12" r="2" fill="var(--color-bg)" />}
-    </svg>
+    <span className={cn("relative inline-flex size-6 shrink-0 rounded-md bg-emblem-backdrop", className)}>
+      <Image src={rank.image} alt={`Rang ${rank.name}`} fill sizes="96px" className="object-contain p-[6%]" />
+    </span>
   );
-}
-
-function polygon(n: number, r: number, cx: number, cy: number) {
-  return Array.from({ length: n }, (_, i) => {
-    const a = (Math.PI * 2 * i) / n - Math.PI / 2;
-    return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
-  }).join(" ");
 }
