@@ -44,7 +44,7 @@ export const DEMO_THEMES: QuizTheme[] = [
     id: "th-pokemon", slug: "pokemon", categoryId: "cat-gaming", name: "Pokémon",
     shortDescription: "Types, évolutions et régions.",
     description: "Types, évolutions, régions et histoire de la licence depuis 1996.",
-    visual: { hue: 48, icon: "CircleDot", pattern: "dots" }, status: "published", isFeatured: true, popularity: 94, createdAt: "2026-09-20", modes,
+    visual: { hue: 48, icon: "CircleDot", pattern: "dots", imageUrl: "/covers/pokemon.webp", imagePosition: "50% 50%" }, status: "published", isFeatured: true, popularity: 94, createdAt: "2026-09-20", modes,
   },
   {
     id: "th-minecraft", slug: "minecraft", categoryId: "cat-gaming", name: "Minecraft",
