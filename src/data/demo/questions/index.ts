@@ -14,6 +14,7 @@ import { VOITURE_QUESTIONS } from "./themes/voiture";
 import { CINEMA_QUESTIONS } from "./themes/cinema";
 import { RAP_FR_QUESTIONS } from "./themes/rap-fr";
 import { MUSIQUE_QUESTIONS } from "./themes/musique";
+import { GEO_QUESTIONS } from "./themes/geographie";
 
 /**
  * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
@@ -84,24 +85,7 @@ export const DEMO_QUESTIONS: Question[] = [
     [X, "Quelle bataille a opposé Ramsès II aux Hittites vers 1274 av. J.-C. ?", "La bataille de Qadesh", ["La bataille de Megiddo", "La bataille d'Actium", "La bataille de Péluse"]],
   ]),
 
-  ...buildQuestions("th-geo", "Atlas National Geographic et CIA World Factbook", [
-    [E, "Quel est le plus grand océan du monde ?", "L'océan Pacifique", ["L'océan Atlantique", "L'océan Indien", "L'océan Arctique"]],
-    [E, "Quelle est la capitale du Japon ?", "Tokyo", ["Kyoto", "Osaka", "Séoul"]],
-    [E, "Sur quel continent se trouve le Maroc ?", "L'Afrique", ["L'Europe", "L'Asie", "L'Océanie"]],
-    [E, "Quelle est la capitale de l'Italie ?", "Rome", ["Milan", "Naples", "Florence"]],
-    [M, "Quelle est la capitale de l'Australie ?", "Canberra", ["Sydney", "Melbourne", "Perth"]],
-    [M, "Quel est le plus haut sommet du monde ?", "L'Everest", ["Le K2", "Le Kilimandjaro", "L'Aconcagua"]],
-    [M, "Quel est le plus grand pays du monde par sa superficie ?", "La Russie", ["Le Canada", "La Chine", "Les États-Unis"]],
-    [M, "Quelle est la capitale du Canada ?", "Ottawa", ["Toronto", "Montréal", "Vancouver"]],
-    [M, "Quel est le plus grand désert chaud du monde ?", "Le Sahara", ["Le désert d'Arabie", "Le désert de Gobi", "Le Kalahari"]],
-    [M, "Quel détroit sépare l'Espagne du Maroc ?", "Le détroit de Gibraltar", ["Le détroit du Bosphore", "Le détroit de Messine", "Le Pas de Calais"]],
-    [H, "Quelle est la capitale du Kazakhstan ?", "Astana", ["Almaty", "Tachkent", "Bichkek"]],
-    [H, "Quel est le plus long fleuve d'Europe ?", "La Volga", ["Le Danube", "Le Rhin", "Le Dniepr"]],
-    [H, "Quel est le plus petit État du monde par sa superficie ?", "Le Vatican", ["Monaco", "Saint-Marin", "Le Liechtenstein"]],
-    [H, "Quelle est la capitale de la Nouvelle-Zélande ?", "Wellington", ["Auckland", "Christchurch", "Hamilton"]],
-    [X, "Quel est le lac le plus profond du monde ?", "Le lac Baïkal", ["Le lac Tanganyika", "La mer Caspienne", "Le lac Supérieur"]],
-    [X, "En comptant ses territoires d'outre-mer, quel pays utilise le plus de fuseaux horaires ?", "La France", ["La Russie", "Les États-Unis", "Le Royaume-Uni"], "La France et ses territoires couvrent 12 fuseaux horaires."],
-  ]),
+  ...GEO_QUESTIONS,
 
   ...buildQuestions("th-culture", "Encyclopædia Britannica et Larousse", [
     [E, "Combien de jours compte une année bissextile ?", "366", ["365", "364", "367"]],
