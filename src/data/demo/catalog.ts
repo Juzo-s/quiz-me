@@ -89,6 +89,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 225, icon: "Clapperboard", pattern: "grid", imageUrl: "/covers/cinematographie.webp", imagePosition: "30% 50%" }, status: "published", isFeatured: false, popularity: 83, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-rap-fr", slug: "rap-fr", categoryId: "cat-musique", name: "RAP FR",
+    shortDescription: "Artistes, albums et histoire du rap français.",
+    description: "Des pionniers d'IAM et NTM à la nouvelle génération : groupes, albums, vrais noms et villes du rap français.",
+    visual: { hue: 260, icon: "Music", pattern: "dots", imageUrl: "/covers/rap-fr.webp", imagePosition: "50% 60%" }, status: "published", isFeatured: false, popularity: 87, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",

@@ -14,6 +14,7 @@
 - Valorant (nouveau thème, Gaming) : 200 questions (38 faciles, 95 moyennes, 51 difficiles, 16 expertes), avec cover.
 - Voiture (nouveau thème, Technologie) : 197 questions (51 faciles, 79 moyennes, 50 difficiles, 17 expertes), avec cover.
 - Cinématographie (nouveau thème, Cinéma & Séries) : 200 questions (38 faciles, 97 moyennes, 49 difficiles, 16 expertes), avec cover.
+- RAP FR (nouveau thème, Musique) : 200 questions (38 faciles, 88 moyennes, 56 difficiles, 18 expertes), avec cover. Aucune parole citée.
 - Covers image pour les thèmes : `visual.imageUrl` (fichier dans `public/covers/`) et `visual.imagePosition` pour le cadrage du bandeau. Sans image, la cover générée reste affichée.
 ### Modifié
 - Tests de la banque : au moins 16 questions par thème, toutes les difficultés présentes, répartition équilibrée sur les thèmes complets.
