@@ -1,0 +1,56 @@
+import { describe, expect, it, vi } from "vitest";
+import { createGameService, type PlayerData } from "@/lib/game/service";
+import { memorySessionStore } from "@/lib/game/session-store";
+import { GameError } from "@/lib/game/engine";
+
+vi.mock("@/lib/data", async () => {
+  const bank = await import("./demo-bank");
+  return {
+    getThemeBySlug: async (slug: string) =>
+      slug === "culture-generale" ? { id: "th-culture", slug, modes: { solo: true } } : undefined,
+    getQuestionBank: async (id: string) => bank.getQuestionBank(id),
+  };
+});
+
+function setup() {
+  let now = Date.now();
+  const playerData: PlayerData = {
+    recentQuestionIds: vi.fn(async () => []),
+    recordSoloResult: vi.fn(async () => true),
+  };
+  const service = createGameService({ store: memorySessionStore, playerData, clock: () => now });
+  return { service, playerData, tick: (ms: number) => (now += ms) };
+}
+
+describe("game service", () => {
+  it("only lets the owner play a signed-in game", async () => {
+    const { service } = setup();
+    const g = await service.startSolo("culture-generale", "user-a");
+    await expect(service.next(g.gameId, "user-b")).rejects.toBeInstanceOf(GameError);
+    await expect(service.next(g.gameId, null)).rejects.toBeInstanceOf(GameError);
+    await expect(service.next(g.gameId, "user-a")).resolves.toMatchObject({ finished: false });
+  });
+
+  it("uses server history for signed-in players and records the result once", async () => {
+    const { service, playerData, tick } = setup();
+    const g = await service.startSolo("culture-generale", "user-a", ["ignored"]);
+    expect(playerData.recentQuestionIds).toHaveBeenCalledWith("user-a", "th-culture", 16);
+    for (let i = 0; i < g.questionCount; i++) {
+      await service.next(g.gameId, "user-a");
+      tick(2000);
+      await service.answer(g.gameId, i, null, "user-a");
+      await service.answer(g.gameId, i, null, "user-a"); // retry is idempotent
+    }
+    expect(playerData.recordSoloResult).toHaveBeenCalledTimes(1);
+    const summary = await service.summary(g.gameId, "user-a");
+    expect(summary.saved).toBe(true);
+  });
+
+  it("does not record guest games", async () => {
+    const { service, playerData } = setup();
+    const g = await service.startSolo("culture-generale", null);
+    await service.next(g.gameId, null);
+    expect(playerData.recentQuestionIds).not.toHaveBeenCalled();
+    expect(playerData.recordSoloResult).not.toHaveBeenCalled();
+  });
+});

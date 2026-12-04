@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 — 2026-12-04 — Phase 2 (comptes et base de données)
+### Ajouté
+- Supabase : migration versionnée `supabase/migrations/20261204120000_phase2_init.sql` (profils, rôles, statistiques, catégories, thèmes, questions et options, parties, réponses, historique des questions vues), RLS sur toutes les tables, fonctions `record_solo_result` (idempotente) et `theme_question_counts`.
+- Seed `supabase/seed.sql` généré depuis les données de démo (`npm run db:seed:generate`), vérifié par un test.
+- Comptes : inscription, connexion, déconnexion, mot de passe oublié, confirmation par e-mail (`/auth/callback`), création de profil avec pseudo unique et pays.
+- Rôles `player` → `super_admin` (table `user_roles`, `can()` côté serveur) ; rôle `player` attribué à l'inscription.
+- Parties solo persistées dans `matches` (verrou optimiste) au lieu de la mémoire ; résultats, réponses et instantanés de questions enregistrés en fin de partie pour les joueurs connectés.
+- Anti-répétition calculée par le serveur pour les joueurs connectés.
+- Profil et statistiques par thème lus depuis la base quand on est connecté ; menu du compte dans le header.
+- `src/proxy.ts` : rafraîchit la session Supabase.
+- Tests : validation des comptes, rôles, mapping des lignes, charge utile des résultats, service de jeu (propriété des parties, enregistrement unique), seed.
+### Modifié
+- Le dépôt `src/lib/data` est asynchrone et mis en cache (`"use cache"`, tag `content`) ; il lit Supabase si configuré, sinon les données de démo.
+- Sans variables Supabase, l'application reste en mode démo (contenu de démo, parties en mémoire, comptes désactivés).
+
 ## 0.1.2 — 2026-12-04
 ### Ajouté
 - Bruitages synthétisés pendant la partie (compte à rebours, tic-tac sous pression, bonne/mauvaise réponse, temps écoulé, fin de partie) et bouton pour couper le son (touche `M`).

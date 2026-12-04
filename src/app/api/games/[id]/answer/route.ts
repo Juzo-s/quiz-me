@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { gameService } from "@/lib/game/service";
+import { getUserId } from "@/lib/auth/session";
+import { getGameService } from "@/lib/game/service";
 import { errorResponse, noStore, readJson } from "@/lib/game/http";
 
 /**
@@ -12,7 +13,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/games/[id]/answ
   const index = typeof body.index === "number" && Number.isInteger(body.index) ? body.index : -1;
   const optionId = typeof body.optionId === "string" ? body.optionId : null;
   try {
-    return NextResponse.json(gameService.answer(id, index, optionId), noStore);
+    const [service, userId] = await Promise.all([getGameService(), getUserId()]);
+    return NextResponse.json(await service.answer(id, index, optionId, userId), noStore);
   } catch (err) {
     return errorResponse(err);
   }

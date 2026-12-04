@@ -20,6 +20,8 @@ export interface AnswerRecord {
   correct: boolean;
   points: number;
   timedOut: boolean;
+  /** Server time the answer (or the timeout) was recorded. */
+  answeredAt: number;
 }
 
 interface SessionQuestion {
@@ -113,6 +115,7 @@ function expireCurrent(s: SoloSession, now: number) {
       correct: false,
       points: 0,
       timedOut: true,
+      answeredAt: now,
     };
   }
 }
@@ -199,6 +202,7 @@ export function submitAnswer(
       correct,
       points: correct ? calculateScore(true, responseTime, s.timeLimitSeconds) : 0,
       timedOut,
+      answeredAt: now,
     };
   }
 

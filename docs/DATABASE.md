@@ -1,26 +1,48 @@
-# Base de données (prévue en phase 2)
+# Base de données
 
-PostgreSQL (Supabase), migrations versionnées dans `supabase/migrations/`. En phase 1, le dépôt `src/lib/data` lit un seed en mémoire dont les types (`src/lib/types.ts`) reflètent déjà ce schéma.
+PostgreSQL (Supabase). Migrations versionnées dans `supabase/migrations/`, contenu de démo dans `supabase/seed.sql` (généré depuis `src/data/demo/*` par `npm run db:seed:generate`, ne pas l'éditer à la main).
 
-## Entités
+## Modes de l'application
+
+| Variables présentes | Mode |
+|---|---|
+| aucune / incomplètes | **Démo** : contenu de `src/data/demo`, parties en mémoire, comptes désactivés |
+| `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` + `SUPABASE_SECRET_KEY` | **Base** : contenu, parties et comptes dans Supabase |
+
+## Tables (phase 2)
 
 | Domaine | Tables |
 |---|---|
-| Utilisateurs | `profiles`, `user_settings`, `user_roles`, `user_statistics`, `user_theme_statistics` |
-| Contenu | `categories`, `quiz_themes`, `questions`, `question_options`, `question_translations`, `question_reports`, `favorites` |
-| Jeu | `matches`, `match_players`, `match_questions`, `match_answers`, `matchmaking_queue`, `player_question_history` |
-| Progression | `player_ratings`, `seasons`, `leaderboard_entries`, `leaderboard_snapshots`, `achievements`, `user_achievements`, `titles`, `user_titles` |
-| Économie | `wallets`, `wallet_transactions`, `cosmetics`, `user_cosmetics`, `equipped_cosmetics` |
-| Missions | `missions`, `mission_instances`, `user_mission_progress`, `mission_rewards` |
-| Social | `friendships`, `blocked_users`, `chat_channels`, `chat_messages`, `duel_invitations`, `notifications`, `reports` |
-| Admin | `moderation_actions`, `admin_audit_logs`, `game_settings` |
+| Utilisateurs | `profiles` (pseudo unique insensible à la casse, pays ISO), `user_roles`, `user_statistics`, `user_theme_statistics` |
+| Contenu | `categories`, `quiz_themes`, `questions`, `question_options` (une seule bonne réponse par question, index unique partiel) |
+| Jeu | `matches` (état du moteur en `jsonb`, `revision` pour le verrou optimiste), `match_players`, `match_questions` (instantané), `match_answers`, `player_question_history` |
+
+Identifiants du contenu : `text` lisibles (`th-jjk`, `th-jjk-q001`) pour garder les ids du seed ; les nouveaux contenus reçoivent un UUID texte par défaut.
+
+Prévues pour les phases suivantes : `question_translations`, `question_reports`, `favorites`, `matchmaking_queue`, `player_ratings`, `seasons`, `leaderboard_*`, `achievements`, `titles`, `wallets`, `wallet_transactions`, `cosmetics`, `missions`, `friendships`, `chat_*`, `notifications`, `reports`, `moderation_actions`, `admin_audit_logs`, `game_settings`.
+
+## Sécurité
+
+- **Clé publique** (navigateur) : lecture seule via RLS. Elle lit les catégories et thèmes publiés, les profils et statistiques publics, et ses propres résultats. Elle ne peut **rien écrire**.
+- **Bonnes réponses** : `questions`, `question_options` et `matches` n'ont aucune policy et les droits `anon`/`authenticated` sont révoqués : seule la clé secrète du serveur y accède. Le nombre de questions par thème passe par `theme_question_counts()` (security definer, agrégat uniquement).
+- **Écritures** : uniquement par le serveur Next.js avec la clé secrète, après vérification de la session (`getClaims`). Les scores viennent du moteur serveur.
+- `record_solo_result(match, payload)` : transaction unique, idempotente (clé `match_players (match_id, user_id)`), exécutable seulement par le serveur. Met à jour statistiques globales, par thème et historique des questions vues.
+- Rôles : `player`, `moderator`, `content_manager`, `admin`, `super_admin` (`user_roles`). Tout nouveau compte reçoit `player` (trigger sur `auth.users`). `has_role()` sert aux policies ; `can()` (`src/lib/auth/roles.ts`) côté serveur.
+
+Donner un rôle (SQL editor Supabase) :
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'super_admin' from public.profiles where lower(username) = lower('TonPseudo');
+```
 
 ## Points clés de conception
 
-- `questions` porte `difficulty`, `status` (draft/published/archived), `version`, `source`, `locale`. `match_questions` stocke un **instantané** (énoncé, options, bonne réponse, version) pour que l'historique reste exact si la question change.
-- `match_answers` : clé unique `(match_id, player_id, question_index)` → une seule réponse ; `served_at` et `answered_at` horodatés par le serveur.
-- `wallet_transactions` : registre append-only avec `idempotency_key` unique ; le solde est dérivé ou mis à jour dans la même transaction.
-- `leaderboard_entries` maintenues incrémentalement (par type × thème × période × zone) ; `leaderboard_snapshots` archivent les périodes terminées et alimentent les titres permanents.
-- `player_ratings (user_id, theme_id)` : MMR par thème, indépendant de l'XP.
-- RLS : lecture publique du contenu publié ; écriture réservée au service (API serveur) pour tout ce qui touche au score, à l'XP, au MMR, aux QP et aux récompenses ; rôles `player`, `moderator`, `content_manager`, `admin`, `super_admin` vérifiés côté serveur.
-- Index : `questions (theme_id, status, difficulty)`, `matches (player, created_at desc)`, `leaderboard_entries (board_key, score desc)`.
+- `match_questions` stocke un **instantané** (énoncé, options, bonne réponse, version, source) pour que l'historique reste exact si la question change.
+- `match_answers` : une réponse par `(match_id, user_id, question_index)` ; `served_at` et `answered_at` sont des horodatages serveur.
+- Les parties d'invités sont aussi stockées dans `matches` (sans propriétaire) pour survivre aux redémarrages ; `purge_expired_matches()` les supprime une fois expirées (à planifier).
+- Index : `questions (theme_id, status, difficulty)`, `match_players (user_id, finished_at desc)`, `player_question_history (user_id, last_seen_at desc)`.
+
+## Tests
+
+La migration et le seed ont été exécutés sur PostgreSQL 16 avec un schéma `auth` simulé : unicité du pseudo, idempotence de `record_solo_result`, refus d'accès `anon` aux questions et aux parties, refus d'écriture, isolation des résultats entre joueurs.

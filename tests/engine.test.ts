@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSoloSession, serveNext, submitAnswer, summarize, GameError } from "@/lib/game/engine";
-import { getQuestionBank } from "@/lib/data";
+import { getQuestionBank } from "./demo-bank";
 import { seededRng } from "@/lib/game/random";
 
 function newGame(now = 0) {

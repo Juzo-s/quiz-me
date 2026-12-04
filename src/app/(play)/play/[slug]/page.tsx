@@ -6,13 +6,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getThemeBySlug, listThemes } from "@/lib/data";
 import { GAME_CONFIG } from "@/lib/game/config";
 
-export function generateStaticParams() {
-  return listThemes().map((t) => ({ slug: t.slug }));
+export async function generateStaticParams() {
+  return (await listThemes()).map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/play/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const theme = getThemeBySlug(slug);
+  const theme = await getThemeBySlug(slug);
   return { title: theme ? `Solo — ${theme.name}` : "Partie" };
 }
 
@@ -35,7 +35,7 @@ export default function PlayPage({ params }: PageProps<"/play/[slug]">) {
 
 async function PlayContent({ params }: { params: PageProps<"/play/[slug]">["params"] }) {
   const { slug } = await params;
-  const theme = getThemeBySlug(slug);
+  const theme = await getThemeBySlug(slug);
   if (!theme) notFound();
 
   return (

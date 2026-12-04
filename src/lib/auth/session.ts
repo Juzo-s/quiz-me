@@ -1,0 +1,102 @@
+import "server-only";
+import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
+import { getPublicSupabaseEnv, isDatabaseEnabled } from "@/lib/supabase/config";
+import { createSessionClient, getAdminClient } from "@/lib/supabase/server";
+import { isRole, type Role } from "./roles";
+
+/**
+ * Data Access Layer for the signed-in user. Everything that needs "who is
+ * this?" goes through here. The identity comes from a verified JWT
+ * (`getClaims`), never from the browser.
+ */
+
+export interface Profile {
+  id: string;
+  username: string;
+  countryCode: string;
+  avatarHue: number;
+  bio: string | null;
+  createdAt: string;
+  countryChangedAt: string;
+}
+
+export type Account =
+  | { status: "unavailable" } // Supabase not configured: demo mode
+  | { status: "guest" }
+  | { status: "needs_profile"; userId: string; email: string | null }
+  | { status: "signed_in"; userId: string; email: string | null; profile: Profile; roles: Role[] };
+
+export function accountsEnabled(): boolean {
+  return isDatabaseEnabled();
+}
+
+/** Verified id of the signed-in user, or null. Cheap: the JWT is checked locally when possible. */
+export const getUserId = cache(async (): Promise<string | null> => {
+  if (!getPublicSupabaseEnv() || !isDatabaseEnabled()) return null;
+  const supabase = await createSessionClient();
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  return typeof sub === "string" ? sub : null;
+});
+
+export const getAccount = cache(async (): Promise<Account> => {
+  if (!accountsEnabled()) return { status: "unavailable" };
+  const supabase = await createSessionClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return { status: "guest" };
+  const userId = claims.sub;
+  const email = typeof claims.email === "string" ? claims.email : null;
+
+  const db = getAdminClient();
+  const [profile, roles] = await Promise.all([
+    db.from("profiles")
+      .select("id, username, country_code, avatar_hue, bio, created_at, country_changed_at")
+      .eq("id", userId)
+      .maybeSingle(),
+    db.from("user_roles").select("role").eq("user_id", userId),
+  ]);
+  if (profile.error) throw new Error(`profiles: ${profile.error.message}`);
+  if (!profile.data) return { status: "needs_profile", userId, email };
+  const p = profile.data;
+  return {
+    status: "signed_in",
+    userId,
+    email,
+    roles: (roles.data ?? []).map((r) => r.role as string).filter(isRole),
+    profile: {
+      id: p.id,
+      username: p.username,
+      countryCode: p.country_code,
+      avatarHue: p.avatar_hue,
+      bio: p.bio,
+      createdAt: p.created_at,
+      countryChangedAt: p.country_changed_at,
+    },
+  };
+});
+
+/** What the header needs. Never includes tokens or private settings. */
+export interface AccountSummary {
+  status: Account["status"];
+  username?: string;
+  avatarHue?: number;
+  email?: string | null;
+}
+
+export async function getAccountSummary(): Promise<AccountSummary> {
+  let a: Account;
+  try {
+    a = await getAccount();
+  } catch (err) {
+    unstable_rethrow(err); // let Next.js handle prerender / dynamic signals
+    console.error("getAccountSummary", err);
+    return { status: "guest" };
+  }
+  if (a.status === "signed_in") {
+    return { status: a.status, username: a.profile.username, avatarHue: a.profile.avatarHue, email: a.email };
+  }
+  if (a.status === "needs_profile") return { status: a.status, email: a.email };
+  return { status: a.status };
+}

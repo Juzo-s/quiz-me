@@ -1,20 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Coins, LogIn, Moon, Settings, Sun, User } from "lucide-react";
+import { Suspense } from "react";
+import { Bell, Coins } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
-  DropdownMenuSeparator, DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useColorScheme } from "@/lib/preferences";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { AccountSummary } from "@/lib/auth/session";
+import { AccountMenu } from "./account-menu";
 import { GlobalSearch, type SearchEntry } from "./global-search";
 
-export function Header({ searchEntries }: { searchEntries: SearchEntry[] }) {
-  const [scheme, setScheme] = useColorScheme();
+export function Header({ searchEntries, account }: { searchEntries: SearchEntry[]; account: Promise<AccountSummary> }) {
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-bg/85 px-4 backdrop-blur md:px-6">
@@ -60,35 +57,9 @@ export function Header({ searchEntries }: { searchEntries: SearchEntry[] }) {
           </PopoverContent>
         </Popover>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button type="button" className="ml-1 cursor-pointer rounded-full" aria-label="Menu du compte">
-              <Avatar name="Invité" hue={262} size="sm" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuLabel>
-              <span className="block text-sm font-medium text-fg">Invité</span>
-              <span className="block">Progression enregistrée sur cet appareil</span>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/profile"><User /> Mon profil</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/settings"><Settings /> Paramètres</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setScheme(scheme === "dark" ? "light" : "dark")}>
-              {scheme === "dark" ? <Sun /> : <Moon />}
-              {scheme === "dark" ? "Mode clair" : "Mode sombre"}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>
-              <LogIn /> Se connecter
-              <span className="ml-auto text-[10px] text-subtle">Phase 2</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Suspense fallback={<Skeleton className="ml-1 size-7 rounded-full" />}>
+          <AccountMenu account={account} />
+        </Suspense>
       </div>
     </header>
   );
