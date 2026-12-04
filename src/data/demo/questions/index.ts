@@ -8,6 +8,7 @@ import { BLEACH_QUESTIONS } from "./themes/bleach";
 import { DRAGON_BALL_QUESTIONS } from "./themes/dragon-ball";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
 import { POKEMON_QUESTIONS } from "./themes/pokemon";
+import { LOL_QUESTIONS } from "./themes/league-of-legends";
 
 /**
  * DEMO QUESTION BANK — written for Quiz Me, French locale. Themes still on the
@@ -49,24 +50,7 @@ export const DEMO_QUESTIONS: Question[] = [
     [X, "Combien d'obsidiennes faut-il au minimum pour un portail du Nether sans les coins ?", "10", ["8", "12", "14"]],
   ]),
 
-  ...buildQuestions("th-lol", "League of Legends (Riot Games) et archives de la scène e-sport", [
-    [E, "Quel studio développe League of Legends ?", "Riot Games", ["Blizzard Entertainment", "Valve", "Epic Games"]],
-    [E, "Combien de joueurs compte chaque équipe en partie classique ?", "5", ["3", "4", "6"]],
-    [E, "Comment s'appelle la carte principale du jeu ?", "La Faille de l'invocateur", ["L'Abîme hurlant", "La Forêt torturée", "La Cité de Bandle"]],
-    [E, "Quelle structure faut-il détruire pour remporter la partie ?", "Le Nexus", ["L'inhibiteur", "La fontaine", "Le trône"]],
-    [M, "Quel monstre épique renforce les sbires de l'équipe qui le vainc ?", "Le Baron Nashor", ["Le dragon des nuages", "Le Carapateur", "Le Gromp"]],
-    [M, "En quelle année League of Legends est-il sorti ?", "2009", ["2007", "2011", "2013"]],
-    [M, "Quelle équipe a remporté le premier championnat du monde, en 2011 ?", "Fnatic", ["SK Telecom T1", "Taipei Assassins", "Samsung White"]],
-    [M, "Combien de tourelles protègent chaque voie d'une équipe, hors tourelles du Nexus ?", "3", ["2", "4", "5"]],
-    [M, "Quel sort d'invocateur permet un court bond instantané ?", "Saut éclair", ["Téléportation", "Embrasement", "Fantôme"]],
-    [M, "Comment s'appelle le monde dans lequel se déroule l'univers du jeu ?", "Runeterra", ["Azeroth", "Tamriel", "Valoran-Prime"]],
-    [H, "À quel poste joue le joueur sud-coréen Faker ?", "Mid", ["Top", "Jungle", "Support"]],
-    [H, "Quelle série animée Netflix sortie en 2021 se déroule dans l'univers du jeu ?", "Arcane", ["Castlevania", "Cyberpunk: Edgerunners", "Dota: Dragon's Blood"]],
-    [H, "Dans Arcane, quelle ville est surnommée la cité du progrès ?", "Piltover", ["Zaun", "Demacia", "Noxus"]],
-    [H, "Dans Arcane, qui est la sœur de Jinx ?", "Vi", ["Caitlyn", "Mel", "Sevika"]],
-    [X, "League of Legends s'inspire d'une carte personnalisée de quel jeu ?", "Warcraft III", ["StarCraft", "Age of Empires II", "Command & Conquer"], "La carte Defense of the Ancients (DotA) a posé les bases du genre MOBA."],
-    [X, "Dans quelle ville s'est jouée la finale des Worlds 2019 ?", "Paris", ["Berlin", "Séoul", "Los Angeles"]],
-  ]),
+  ...LOL_QUESTIONS,
 
   ...FOOTBALL_QUESTIONS,
   ...BASKETBALL_QUESTIONS,

@@ -67,8 +67,8 @@ export const DEMO_THEMES: QuizTheme[] = [
   {
     id: "th-lol", slug: "league-of-legends", categoryId: "cat-gaming", name: "League of Legends",
     shortDescription: "Champions, carte et e-sport.",
-    description: "La Faille de l'invocateur, l'univers de Runeterra et l'histoire de la scène compétitive.",
-    visual: { hue: 205, icon: "Swords", pattern: "hex" }, status: "published", isFeatured: false, popularity: 86, createdAt: "2026-11-30", modes,
+    description: "La Faille de l'invocateur, les champions de Runeterra et la série Arcane.",
+    visual: { hue: 205, icon: "Swords", pattern: "hex", imageUrl: "/covers/league-of-legends.webp", imagePosition: "50% 40%" }, status: "published", isFeatured: false, popularity: 86, createdAt: "2026-11-30", modes,
   },
   {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
