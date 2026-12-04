@@ -8,8 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { countThemesByCategory, listCategories, listThemes } from "@/lib/data";
 
-export default function HomePage() {
-  const themes = listThemes();
+export default async function HomePage() {
+  const themes = await listThemes();
   const cards = themes.map((t) => ({
     id: t.id, slug: t.slug, name: t.name, visual: t.visual, questionCount: t.questionCount,
     category: { name: t.category.name }, categoryId: t.categoryId, isFeatured: t.isFeatured, popularity: t.popularity,
@@ -17,8 +17,7 @@ export default function HomePage() {
   const popular = [...cards].sort((a, b) => b.popularity - a.popularity).slice(0, 5);
   const newest = [...themes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5)
     .map((t) => cards.find((c) => c.id === t.id)!);
-  const categories = listCategories();
-  const counts = countThemesByCategory();
+  const [categories, counts] = await Promise.all([listCategories(), countThemesByCategory()]);
   const featured = themes.find((t) => t.slug === "culture-generale") ?? themes[0];
 
   return (

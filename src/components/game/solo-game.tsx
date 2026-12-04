@@ -528,6 +528,9 @@ function Results({ theme, summary, onReplay }: { theme: ThemeInfo; summary: Game
         </Button>
       </div>
 
+      <p className="mt-4 text-center text-xs text-subtle">
+        {summary.saved ? "Partie enregistrée sur ton compte." : "Partie enregistrée sur cet appareil."}
+      </p>
     </div>
   );
 }

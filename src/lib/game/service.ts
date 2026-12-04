@@ -1,5 +1,6 @@
 import "server-only";
 import { getQuestionBank, getThemeBySlug } from "@/lib/data";
+import { isDatabaseEnabled } from "@/lib/supabase/config";
 import { GAME_CONFIG } from "./config";
 import {
   createSoloSession,
@@ -7,28 +8,51 @@ import {
   serveNext,
   submitAnswer,
   summarize,
-  type SoloSession,
 } from "./engine";
+import { buildSoloResultPayload } from "./result-payload";
 import { selectQuestions } from "./select-questions";
-import { memorySessionStore, type SessionStore } from "./session-store";
+import { memorySessionStore, type SessionStore, type StoredGame } from "./session-store";
 
-/** Application service used by the API route handlers. */
-export function createGameService(store: SessionStore = memorySessionStore, clock = () => Date.now()) {
-  const load = (id: string): SoloSession => {
-    const s = store.get(id);
-    if (!s) throw new GameError("not_found");
-    return s;
+/** Persistence hooks for signed-in players (database mode only). */
+export interface PlayerData {
+  recentQuestionIds(userId: string, themeId: string, limit: number): Promise<string[]>;
+  recordSoloResult(matchId: string, payload: ReturnType<typeof buildSoloResultPayload>): Promise<boolean>;
+}
+
+/**
+ * Application service used by the API route handlers.
+ * `userId` is the verified account id (or null for a guest), resolved by the caller.
+ */
+export function createGameService(deps: {
+  store: SessionStore;
+  playerData?: PlayerData;
+  clock?: () => number;
+}) {
+  const { store, playerData } = deps;
+  const clock = deps.clock ?? (() => Date.now());
+
+  /** A game started by an account can only be played by that account. */
+  const authorize = (game: StoredGame, userId: string | null) => {
+    if (game.ownerId && game.ownerId !== userId) throw new GameError("not_found");
+  };
+
+  const record = async (game: StoredGame) => {
+    if (!playerData || !game.ownerId || game.session.status !== "finished") return;
+    await playerData.recordSoloResult(game.session.id, buildSoloResultPayload(game.session));
   };
 
   return {
-    startSolo(themeSlug: string, recentlySeen: string[] = []) {
-      const theme = getThemeBySlug(themeSlug);
+    async startSolo(themeSlug: string, userId: string | null, clientRecentlySeen: string[] = []) {
+      const theme = await getThemeBySlug(themeSlug);
       if (!theme || !theme.modes.solo) throw new GameError("not_found", "Thème introuvable");
+      // Signed-in players: the server's own history decides. Guests: the browser's hint.
+      const recentlySeen =
+        userId && playerData ? await playerData.recentQuestionIds(userId, theme.id, GAME_CONFIG.solo.questionCount * 2) : clientRecentlySeen.slice(0, 500);
       const cfg = GAME_CONFIG.solo;
-      const questions = selectQuestions(getQuestionBank(theme.id), {
+      const questions = selectQuestions(await getQuestionBank(theme.id), {
         count: cfg.questionCount,
         distribution: cfg.difficultyDistribution,
-        recentlySeen: new Set(recentlySeen.slice(0, 500)),
+        recentlySeen: new Set(recentlySeen),
       });
       if (questions.length === 0) throw new GameError("not_found", "Aucune question disponible");
       const session = createSoloSession({
@@ -39,7 +63,7 @@ export function createGameService(store: SessionStore = memorySessionStore, cloc
         timeLimitSeconds: cfg.timeLimitSeconds,
         readingDelayMs: cfg.readingDelayMs,
       });
-      store.set(session);
+      await store.create({ session, ownerId: userId });
       return {
         gameId: session.id,
         themeId: theme.id,
@@ -48,18 +72,55 @@ export function createGameService(store: SessionStore = memorySessionStore, cloc
         countdownSeconds: cfg.countdownSeconds,
       };
     },
-    next(gameId: string) {
-      const s = load(gameId);
-      const question = serveNext(s, clock());
-      return { question, finished: s.status === "finished" };
+
+    async next(gameId: string, userId: string | null) {
+      let game: StoredGame | undefined;
+      const question = await store.update(gameId, (g) => {
+        authorize(g, userId);
+        game = g;
+        return serveNext(g.session, clock());
+      });
+      if (game!.session.status === "finished") await record(game!);
+      return { question, finished: game!.session.status === "finished" };
     },
-    answer(gameId: string, index: number, optionId: string | null) {
-      return submitAnswer(load(gameId), index, optionId, clock());
+
+    async answer(gameId: string, index: number, optionId: string | null, userId: string | null) {
+      let game: StoredGame | undefined;
+      const result = await store.update(gameId, (g) => {
+        authorize(g, userId);
+        game = g;
+        return submitAnswer(g.session, index, optionId, clock());
+      });
+      if (result.isLast && !result.duplicate) await record(game!);
+      return result;
     },
-    summary(gameId: string) {
-      return summarize(load(gameId));
+
+    async summary(gameId: string, userId: string | null) {
+      const game = await store.get(gameId);
+      if (!game) throw new GameError("not_found");
+      authorize(game, userId);
+      const summary = summarize(game.session);
+      await record(game); // idempotent safety net
+      return { ...summary, saved: Boolean(game.ownerId && playerData) };
     },
   };
 }
 
-export const gameService = createGameService();
+export type GameService = ReturnType<typeof createGameService>;
+
+let service: GameService | undefined;
+
+/** The service for the current configuration: database when Supabase is set up, memory otherwise. */
+export async function getGameService(): Promise<GameService> {
+  if (service) return service;
+  if (isDatabaseEnabled()) {
+    const [{ databaseSessionStore }, playerData] = await Promise.all([
+      import("./session-store.db"),
+      import("./player-data.db"),
+    ]);
+    service = createGameService({ store: databaseSessionStore, playerData });
+  } else {
+    service = createGameService({ store: memorySessionStore });
+  }
+  return service;
+}

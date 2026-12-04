@@ -13,8 +13,15 @@ Légende : ✅ fait et testé · 🟡 partiel · ⏳ à faire
 - ⏳ Widget de chat (phase 7) — volontairement absent pour ne pas afficher une fonction factice
 - ⏳ Anglais (phase 2, avec `question_translations`)
 
-## Phase 2 — Authentification & base de données
-Comptes Supabase, profils (pseudo unique, pays), migrations, seed, RLS, rôles, persistance des parties et de l'historique, migration de la progression invité. **Nécessite ta validation (compte Supabase).**
+## Phase 2 — Authentification & base de données (en cours de validation)
+- ✅ Migrations versionnées, RLS, seed (12 thèmes / 192 questions en base)
+- ✅ Inscription, connexion, mot de passe oublié, profil (pseudo unique, pays)
+- ✅ Rôles (player, moderator, content_manager, admin, super_admin) vérifiés côté serveur
+- ✅ Parties solo en base (`matches`), résultats et historique par compte, anti-répétition serveur
+- 🟡 Progression invité : reste sur l'appareil ; non importée dans le compte (elle est déclarée par le navigateur, donc non fiable)
+- ⏳ Favoris en base (encore stockés sur l'appareil)
+- ⏳ Modification du profil (pays avec délai, bio, avatar)
+- ⏳ Nettoyage planifié des parties expirées (`purge_expired_matches()` existe, pas encore programmé)
 
 ## Phase 3 — Gameplay cœur
 Mode survie, historique serveur, anti-répétition par joueur, back-office des questions (CRUD, import CSV/JSON, validation), rate limiting.

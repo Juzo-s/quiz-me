@@ -96,3 +96,11 @@ export function eloDelta(playerMmr: number, opponentMmr: number, result: 0 | 0.5
   const expected = 1 / (1 + Math.pow(10, (opponentMmr - playerMmr) / 400));
   return Math.round(ELO_CONFIG.kFactor * (result - expected));
 }
+
+/** Account and profile rules. */
+export const PROFILE_CONFIG = {
+  username: { min: 3, max: 20 },
+  password: { min: 8, max: 72 },
+  /** Minimum days between two country changes (country drives leaderboards). */
+  countryChangeCooldownDays: 30,
+} as const;

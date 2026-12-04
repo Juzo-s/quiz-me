@@ -1,39 +1,52 @@
 import "server-only";
 import { GAME_CONFIG } from "./config";
-import type { SoloSession } from "./engine";
+import { GameError, type SoloSession } from "./engine";
 
 /**
- * Phase 1 session store: process memory.
+ * Where live games are kept between API calls.
  *
- * Good enough for local development and a single server instance. Phase 2/4
- * replace it with PostgreSQL (`matches`, `match_answers`) for history and
- * Redis for live sessions, behind this same interface.
+ *  - `memorySessionStore`: process memory, used in demo mode (no database).
+ *  - `databaseSessionStore` (./session-store.db.ts): the `matches` table, so a
+ *    game survives restarts and works across server instances.
  */
+export interface StoredGame {
+  session: SoloSession;
+  /** Account that owns the game; null for a guest. */
+  ownerId: string | null;
+}
+
 export interface SessionStore {
-  get(id: string): SoloSession | undefined;
-  set(session: SoloSession): void;
+  create(game: StoredGame): Promise<void>;
+  get(id: string): Promise<StoredGame | undefined>;
+  /**
+   * Loads the game, applies `fn` (which may mutate the session or throw) and
+   * saves it atomically. Concurrent updates are retried, never merged blindly.
+   */
+  update<T>(id: string, fn: (game: StoredGame) => T): Promise<T>;
 }
 
-const globalForStore = globalThis as unknown as { __quizMeSessions?: Map<string, SoloSession> };
-const sessions = (globalForStore.__quizMeSessions ??= new Map());
+const globalForStore = globalThis as unknown as { __quizMeSessions?: Map<string, StoredGame> };
+const games = (globalForStore.__quizMeSessions ??= new Map());
 
-function purge(now: number) {
-  for (const [id, s] of sessions) {
-    if (now - s.createdAt > GAME_CONFIG.sessionTtlMs) sessions.delete(id);
-  }
-}
+const expired = (g: StoredGame, now: number) => now - g.session.createdAt > GAME_CONFIG.sessionTtlMs;
 
 export const memorySessionStore: SessionStore = {
-  get(id) {
-    const s = sessions.get(id);
-    if (s && Date.now() - s.createdAt > GAME_CONFIG.sessionTtlMs) {
-      sessions.delete(id);
+  async create(game) {
+    const now = Date.now();
+    for (const [id, g] of games) if (expired(g, now)) games.delete(id);
+    games.set(game.session.id, game);
+  },
+  async get(id) {
+    const g = games.get(id);
+    if (g && expired(g, Date.now())) {
+      games.delete(id);
       return undefined;
     }
-    return s;
+    return g;
   },
-  set(session) {
-    purge(Date.now());
-    sessions.set(session.id, session);
+  async update(id, fn) {
+    const g = await this.get(id);
+    if (!g) throw new GameError("not_found");
+    return fn(g);
   },
 };

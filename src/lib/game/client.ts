@@ -1,7 +1,7 @@
 "use client";
 
 import type { PublicQuestion } from "@/lib/types";
-import type { AnswerResult, GameSummary } from "./engine";
+import type { AnswerResult, GameSummary as EngineSummary } from "./engine";
 
 /** Typed client for the game API. Holds no game logic: the server decides. */
 
@@ -41,4 +41,5 @@ export const gameApi = {
   summary: (gameId: string) => call<GameSummary>(`/api/games/${gameId}/summary`),
 };
 
-export type { AnswerResult, GameSummary };
+export type { AnswerResult };
+export type GameSummary = EngineSummary & { saved: boolean };

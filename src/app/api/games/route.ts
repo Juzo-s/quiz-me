@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { gameService } from "@/lib/game/service";
+import { getUserId } from "@/lib/auth/session";
+import { getGameService } from "@/lib/game/service";
 import { errorResponse, noStore, readJson } from "@/lib/game/http";
 
-/** POST /api/games — start a solo game on a theme. */
+/** POST /api/games — start a solo game on a theme. Signed-in players own their game. */
 export async function POST(req: Request) {
   const body = await readJson(req);
   const themeSlug = typeof body.themeSlug === "string" ? body.themeSlug : "";
@@ -13,7 +14,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "unsupported_mode" }, { status: 400 });
   }
   try {
-    return NextResponse.json(gameService.startSolo(themeSlug, recentlySeen), noStore);
+    const [service, userId] = await Promise.all([getGameService(), getUserId()]);
+    return NextResponse.json(await service.startSolo(themeSlug, userId, recentlySeen), noStore);
   } catch (err) {
     return errorResponse(err);
   }

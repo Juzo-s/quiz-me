@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { selectQuestions } from "@/lib/game/select-questions";
 import { seededRng } from "@/lib/game/random";
-import { getQuestionBank, listThemes } from "@/lib/data";
+import { getQuestionBank, listThemes } from "./demo-bank";
 import type { Difficulty, Question } from "@/lib/types";
 
 const dist = { easy: 2, medium: 3, hard: 2, expert: 1 };

@@ -12,18 +12,20 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getAccount } from "@/lib/auth/session";
 import { getThemeBySlug, listDemoPlayers, listThemes } from "@/lib/data";
+import { getPlayerThemeStats } from "@/lib/player/overview.server";
 import { GAME_CONFIG } from "@/lib/game/config";
 import { RANKS } from "@/lib/progression/config";
 import { DIFFICULTY_LABEL, formatNumber } from "@/lib/utils";
 
-export function generateStaticParams() {
-  return listThemes().map((t) => ({ slug: t.slug }));
+export async function generateStaticParams() {
+  return (await listThemes()).map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/quiz/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const theme = getThemeBySlug(slug);
+  const theme = await getThemeBySlug(slug);
   return { title: theme?.name ?? "Thème introuvable", description: theme?.shortDescription };
 }
 
@@ -59,7 +61,7 @@ function ThemePageSkeleton() {
 
 async function ThemeContent({ params }: { params: PageProps<"/quiz/[slug]">["params"] }) {
   const { slug } = await params;
-  const theme = getThemeBySlug(slug);
+  const theme = await getThemeBySlug(slug);
   if (!theme) notFound();
 
   const solo = GAME_CONFIG.solo;
@@ -174,7 +176,9 @@ async function ThemeContent({ params }: { params: PageProps<"/quiz/[slug]">["par
         </div>
 
         <aside className="space-y-4">
-          <PersonalThemeStats themeId={theme.id} />
+          <Suspense fallback={<Skeleton className="h-48" />}>
+            <ThemeStatsPanel themeId={theme.id} />
+          </Suspense>
           <div className="rounded-lg border border-border bg-surface p-4">
             <p className="text-sm font-semibold">Rangs et récompenses</p>
             <p className="mt-1 text-xs text-muted">
@@ -197,6 +201,13 @@ async function ThemeContent({ params }: { params: PageProps<"/quiz/[slug]">["par
       </div>
     </div>
   );
+}
+
+async function ThemeStatsPanel({ themeId }: { themeId: string }) {
+  const account = await getAccount();
+  const accountStats =
+    account?.status === "signed_in" ? await getPlayerThemeStats(account.userId, themeId) : undefined;
+  return <PersonalThemeStats themeId={themeId} accountStats={accountStats} />;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

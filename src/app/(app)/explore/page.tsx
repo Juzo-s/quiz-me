@@ -6,8 +6,9 @@ import { listCategories, listThemes } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Explorer" };
 
-export default function ExplorePage() {
-  const themes = listThemes().map((t) => ({
+export default async function ExplorePage() {
+  const [allThemes, categories] = await Promise.all([listThemes(), listCategories()]);
+  const themes = allThemes.map((t) => ({
     id: t.id, slug: t.slug, name: t.name, visual: t.visual, questionCount: t.questionCount,
     category: { name: t.category.name }, categoryId: t.categoryId, popularity: t.popularity,
     createdAt: t.createdAt, shortDescription: t.shortDescription,
@@ -20,7 +21,7 @@ export default function ExplorePage() {
         <p className="mt-1 text-sm text-muted">Tous les thèmes, par catégorie.</p>
       </div>
       <Suspense fallback={<CatalogSkeleton />}>
-        <CatalogBrowser themes={themes} categories={listCategories()} />
+        <CatalogBrowser themes={themes} categories={categories} />
       </Suspense>
     </div>
   );

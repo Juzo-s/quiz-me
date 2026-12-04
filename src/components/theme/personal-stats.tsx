@@ -3,16 +3,26 @@
 import { RankEmblem } from "@/components/quiz/rank-emblem";
 import { ProgressBar } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { themeLevel, themeStats, useHydrated, useLocalPlayer } from "@/lib/player/local-store";
+import { themeStats, useHydrated, useLocalPlayer } from "@/lib/player/local-store";
+import { levelFromXp } from "@/lib/progression/config";
 import { formatNumber } from "@/lib/utils";
 
-export function PersonalThemeStats({ themeId }: { themeId: string }) {
+export interface ThemeStatsData {
+  games: number;
+  bestScore: number;
+  xp: number;
+  correct: number;
+  answered: number;
+}
+
+/** Theme progression: from the account when signed in (`accountStats`), else from this device. */
+export function PersonalThemeStats({ themeId, accountStats }: { themeId: string; accountStats?: ThemeStatsData }) {
   const hydrated = useHydrated();
   const state = useLocalPlayer();
-  if (!hydrated) return <Skeleton className="h-48" />;
+  if (!accountStats && !hydrated) return <Skeleton className="h-48" />;
 
-  const s = themeStats(state, themeId);
-  const lvl = themeLevel(state, themeId);
+  const s = accountStats ?? themeStats(state, themeId);
+  const lvl = levelFromXp(s.xp);
   const rows: [string, string][] = [
     ["Parties jouées", formatNumber(s.games)],
     ["Record personnel", s.games ? formatNumber(s.bestScore) : "—"],
@@ -24,7 +34,7 @@ export function PersonalThemeStats({ themeId }: { themeId: string }) {
     <div className="rounded-lg border border-border bg-surface p-4">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold">Ma progression</p>
-        <span className="text-[11px] text-subtle">Sur cet appareil</span>
+        <span className="text-[11px] text-subtle">{accountStats ? "Sur ton compte" : "Sur cet appareil"}</span>
       </div>
       <div className="mt-4 flex items-end justify-between">
         <div>
