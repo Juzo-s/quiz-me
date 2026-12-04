@@ -5,6 +5,7 @@ import { JJK_QUESTIONS } from "./themes/jujutsu-kaisen";
 import { NARUTO_QUESTIONS } from "./themes/naruto";
 import { ONE_PIECE_QUESTIONS } from "./themes/one-piece";
 import { BLEACH_QUESTIONS } from "./themes/bleach";
+import { DRAGON_BALL_QUESTIONS } from "./themes/dragon-ball";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
 import { POKEMON_QUESTIONS } from "./themes/pokemon";
 
@@ -25,6 +26,7 @@ export const DEMO_QUESTIONS: Question[] = [
 
   ...NARUTO_QUESTIONS,
   ...BLEACH_QUESTIONS,
+  ...DRAGON_BALL_QUESTIONS,
 
   ...POKEMON_QUESTIONS,
 

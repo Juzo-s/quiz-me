@@ -47,6 +47,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 20, icon: "Swords", pattern: "diagonal", imageUrl: "/covers/bleach.webp", imagePosition: "30% 50%" }, status: "published", isFeatured: false, popularity: 84, createdAt: "2026-12-04", modes,
   },
   {
+    id: "th-dragon-ball", slug: "dragon-ball", categoryId: "cat-anime", name: "Dragon Ball",
+    shortDescription: "Saiyans, Dragon Balls et transformations.",
+    description: "De Dragon Ball à Super : combats, personnages et coulisses de l'œuvre d'Akira Toriyama.",
+    visual: { hue: 32, icon: "Swords", pattern: "dots", imageUrl: "/covers/dragon-ball.webp", imagePosition: "45% 30%" }, status: "published", isFeatured: false, popularity: 90, createdAt: "2026-12-04", modes,
+  },
+  {
     id: "th-pokemon", slug: "pokemon", categoryId: "cat-gaming", name: "Pokémon",
     shortDescription: "Types, évolutions et régions.",
     description: "Types, évolutions, régions et histoire de la licence depuis 1996.",
