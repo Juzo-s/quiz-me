@@ -1,5 +1,6 @@
 import type { Question } from "@/lib/types";
 import { buildQuestions, d } from "./build";
+import { BASKETBALL_QUESTIONS } from "./themes/basketball";
 import { FOOTBALL_QUESTIONS } from "./themes/football";
 import { POKEMON_QUESTIONS } from "./themes/pokemon";
 
@@ -112,6 +113,7 @@ export const DEMO_QUESTIONS: Question[] = [
   ]),
 
   ...FOOTBALL_QUESTIONS,
+  ...BASKETBALL_QUESTIONS,
 
   ...buildQuestions("th-egypte", "Encyclopædia Universalis et musée du Louvre, département des Antiquités égyptiennes", [
     [E, "Quel fleuve traverse l'Égypte du sud au nord ?", "Le Nil", ["L'Euphrate", "Le Tigre", "Le Jourdain"]],

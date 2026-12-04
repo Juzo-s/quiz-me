@@ -65,6 +65,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 150, icon: "Goal", pattern: "grid", imageUrl: "/covers/football.webp", imagePosition: "50% 30%" }, status: "published", isFeatured: true, popularity: 93, createdAt: "2026-08-30", modes,
   },
   {
+    id: "th-basketball", slug: "basketball", categoryId: "cat-sport", name: "Basketball",
+    shortDescription: "NBA, Jeux olympiques et légendes.",
+    description: "Règles, finales NBA, records, légendes et parcours de l'équipe de France.",
+    visual: { hue: 22, icon: "Trophy", pattern: "rings" }, status: "published", isFeatured: false, popularity: 85, createdAt: "2026-12-04", modes,
+  },
+  {
     id: "th-egypte", slug: "egypte-antique", categoryId: "cat-histoire", name: "Égypte antique",
     shortDescription: "Pharaons, dieux et pyramides.",
     description: "Trois mille ans de civilisation au bord du Nil : pharaons, dieux, monuments et découvertes.",
