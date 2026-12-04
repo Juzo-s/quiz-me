@@ -17,6 +17,7 @@
 - RAP FR (nouveau thème, Musique) : 200 questions (38 faciles, 88 moyennes, 56 difficiles, 18 expertes), avec cover. Aucune parole citée.
 - Musique (nouveau thème, Musique) : 210 questions (53 faciles, 92 moyennes, 48 difficiles, 17 expertes), avec cover. Aucune parole citée.
 - Géographie : 203 questions (40 faciles, 91 moyennes, 54 difficiles, 18 expertes). Cover à venir.
+- Histoire (nouveau thème, Histoire) : 200 questions (41 faciles, 89 moyennes, 51 difficiles, 19 expertes), avec cover.
 - Covers image pour les thèmes : `visual.imageUrl` (fichier dans `public/covers/`) et `visual.imagePosition` pour le cadrage du bandeau. Sans image, la cover générée reste affichée.
 ### Modifié
 - Tests de la banque : au moins 16 questions par thème, toutes les difficultés présentes, répartition équilibrée sur les thèmes complets.

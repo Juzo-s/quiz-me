@@ -101,6 +101,12 @@ export const DEMO_THEMES: QuizTheme[] = [
     visual: { hue: 290, icon: "Music", pattern: "waves", imageUrl: "/covers/musique.webp", imagePosition: "50% 40%" }, status: "published", isFeatured: false, popularity: 82, createdAt: "2026-12-05", modes,
   },
   {
+    id: "th-histoire", slug: "histoire", categoryId: "cat-histoire", name: "Histoire",
+    shortDescription: "Grandes dates, empires et révolutions.",
+    description: "De l'Antiquité au XXIe siècle : batailles, souverains, révolutions et grandes dates de l'histoire de France et du monde.",
+    visual: { hue: 12, icon: "Scroll", pattern: "rings", imageUrl: "/covers/histoire.webp", imagePosition: "50% 35%" }, status: "published", isFeatured: false, popularity: 84, createdAt: "2026-12-05", modes,
+  },
+  {
     id: "th-football", slug: "football", categoryId: "cat-sport", name: "Football",
     shortDescription: "Coupes du monde, clubs et records.",
     description: "Coupes du monde, grands clubs, records et légendes du ballon rond.",
