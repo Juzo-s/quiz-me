@@ -125,7 +125,9 @@ export function serveNext(s: SoloSession, now: number): PublicQuestion | null {
   if (s.status === "finished") throw new GameError("finished");
   if (s.current >= 0) {
     expireCurrent(s, now);
-    if (!s.questions[s.current].answer) throw new GameError("question_in_progress");
+    // A repeated /next (double click, network retry) gets the open question again
+    // instead of an error. Its timer is not reset.
+    if (!s.questions[s.current].answer) return toPublic(s, s.current);
   }
   s.current++;
   s.status = "in_progress";

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-05 — Correctif partie solo
+### Corrigé
+- Partie solo : l'erreur « Une erreur est survenue côté serveur » après 1 ou 2 questions. Le bouton Suivant (ou Entrée) et le passage automatique pouvaient demander deux fois la question suivante ; avec la base de données, la seconde demande était refusée. Le client n'avance plus qu'une fois par question, et le serveur renvoie la question en cours au lieu d'une erreur si la demande arrive en double.
+
 ## 0.2.1 — 2026-12-04 — Contenu : thèmes complets
 ### Ajouté
 - Football : 279 questions (65 faciles, 111 moyennes, 74 difficiles, 29 expertes), dans `src/data/demo/questions/themes/football.ts`. Les 16 questions d'origine gardent leurs identifiants.
