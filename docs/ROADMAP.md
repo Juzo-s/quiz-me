@@ -19,6 +19,7 @@ Légende : ✅ fait et testé · 🟡 partiel · ⏳ à faire
 ## Phase 2 — Authentification & base de données (en cours de validation)
 - ✅ Migrations versionnées, RLS, seed (12 thèmes / 192 questions en base)
 - ✅ Inscription, connexion, mot de passe oublié, profil (pseudo unique, pays)
+- 🟡 Connexion Google, Discord, X : code prêt ; chaque service s'active après sa configuration (`docs/SOCIAL_LOGIN.md`)
 - ✅ Rôles (player, moderator, content_manager, admin, super_admin) vérifiés côté serveur
 - ✅ Parties solo en base (`matches`), résultats et historique par compte, anti-répétition serveur
 - 🟡 Progression invité : reste sur l'appareil ; non importée dans le compte (elle est déclarée par le navigateur, donc non fiable)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-05 — Connexion avec Google, Discord et X
+### Ajouté
+- Boutons « Continuer avec Google / Discord / X (Twitter) » sur les pages Connexion et Créer un compte, via Supabase Auth (PKCE).
+- Un bouton n'apparaît que si le service est listé dans `AUTH_PROVIDERS` (à remplir une fois le service configuré dans Supabase).
+- Après une première connexion sociale, passage par la création du profil ; le pseudo est pré-rempli à partir du nom donné par le service.
+- Message clair si la connexion est annulée ou échoue.
+- Guide de configuration pas à pas : `docs/SOCIAL_LOGIN.md`.
+
 ## 0.3.0 — 2026-12-05 — Missions, Quiz Points et cadres de profil (phase 6, partie 1)
 ### Ajouté
 - Page Missions : 3 missions par jour (facile, moyenne, difficile, une relance par jour) et coffre du jour (+50 QP, +50 XP) ; 5 missions par semaine et coffre de la semaine (+300 QP, titre « Assidu de <mois> »).

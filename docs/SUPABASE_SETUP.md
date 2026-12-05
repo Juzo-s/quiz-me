@@ -20,3 +20,7 @@ L'envoi d'e-mails intégré de Supabase est limité (quelques e-mails par heure,
 
 - `/signup` → e-mail de confirmation → `/onboarding` (pseudo + pays) → `/profile`.
 - Joue une partie connecté : elle apparaît dans *Dernières parties* du profil, et dans la table `match_players`.
+
+## Connexion sociale
+
+Google, Discord et X : voir [SOCIAL_LOGIN.md](SOCIAL_LOGIN.md).
