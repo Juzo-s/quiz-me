@@ -46,6 +46,8 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
   const [score, setScore] = useState(0);
   const [results, setResults] = useState<AnswerResult[]>([]);
   const busy = useRef(false);
+  // One advance per revealed question (see `advance`).
+  const advancedFrom = useRef<number | null>(null);
 
   const fail = useCallback((err: unknown, retry: RetryAction) => {
     const message =
@@ -104,6 +106,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
     setPhase({ kind: "starting" });
     setScore(0);
     setResults([]);
+    advancedFrom.current = null;
     try {
       const g = await gameApi.start(theme.slug, recentlySeenQuestions(player, theme.id));
       setGame(g);
@@ -162,8 +165,13 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
     [finish, nextQuestion, start, submit],
   );
 
+  // One advance per revealed question: the "Suivant" button, Enter and the auto-advance
+  // timer can all fire while the next request is in flight. A second /next would be
+  // refused by the server (question already served) and end the game in an error.
   const advance = useCallback(() => {
     if (phase.kind !== "reveal" || !game) return;
+    if (advancedFrom.current === phase.q.index) return;
+    advancedFrom.current = phase.q.index;
     if (phase.result.isLast) finish(game);
     else nextQuestion(game);
   }, [finish, game, nextQuestion, phase]);

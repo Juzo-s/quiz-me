@@ -37,10 +37,10 @@ describe("solo engine", () => {
     expect(r).toMatchObject({ correct: false, timedOut: true, points: 0 });
   });
 
-  it("refuses to skip a question still in progress, then auto-expires it", () => {
+  it("never skips a question still in progress, then auto-expires it", () => {
     const s = newGame();
     serveNext(s, 0);
-    expect(() => serveNext(s, 3000)).toThrow(GameError);
+    expect(serveNext(s, 3000)?.index).toBe(0);
     const q2 = serveNext(s, 11_000);
     expect(q2?.index).toBe(1);
     expect(s.questions[0].answer?.timedOut).toBe(true);
@@ -86,5 +86,15 @@ describe("solo engine", () => {
     expect(sum.perfect).toBe(true);
     expect(sum.averageResponseTime).toBe(1);
     expect(() => serveNext(s, t)).toThrow(GameError);
+  });
+
+  it("answers a repeated /next with the open question, without resetting its timer", () => {
+    const s = newGame();
+    const first = serveNext(s, 0)!;
+    const servedAt = s.questions[0].servedAt;
+    const again = serveNext(s, 1500)!;
+    expect(again.index).toBe(first.index);
+    expect(s.current).toBe(0);
+    expect(s.questions[0].servedAt).toBe(servedAt);
   });
 });
