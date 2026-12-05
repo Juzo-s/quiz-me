@@ -5,12 +5,22 @@ import { countryName } from "@/lib/countries";
 import type { PlayerOverview } from "@/lib/player/overview.server";
 import { levelFromXp } from "@/lib/progression/config";
 import { formatNumber } from "@/lib/utils";
+import { CosmeticsPicker, type FrameEntry } from "./cosmetics-picker";
 import { FavoritesFromDevice } from "./favorites-from-device";
 import { ProfileView, type ThemeRef } from "./profile-view";
 
+export interface ProfileCosmetics {
+  frames: FrameEntry[];
+  titles: Array<{ id: string; label: string }>;
+  equippedFrame: string | null;
+  equippedTitle: string | null;
+}
+
 export function AccountProfile({
-  profile, roles, overview, themes,
-}: { profile: Profile; roles: Role[]; overview: PlayerOverview; themes: ThemeRef[] }) {
+  profile, roles, overview, themes, cosmetics,
+}: { profile: Profile; roles: Role[]; overview: PlayerOverview; themes: ThemeRef[]; cosmetics: ProfileCosmetics | null }) {
+  const equippedFrame = cosmetics?.frames.find((f) => f.id === cosmetics.equippedFrame);
+  const equippedTitle = cosmetics?.titles.find((t) => t.id === cosmetics.equippedTitle);
   const byId = new Map(themes.map((t) => [t.id, t]));
   const s = overview.stats;
   const role = topRole(roles);
@@ -20,6 +30,9 @@ export function AccountProfile({
     <ProfileView
       name={profile.username}
       avatarHue={profile.avatarHue}
+      frameSrc={equippedFrame?.src ?? null}
+      title={equippedTitle?.label}
+      cosmeticsSlot={cosmetics && <CosmeticsPicker {...cosmetics} />}
       badge={ROLE_LABEL[role]}
       subtitle={`${countryName(profile.countryCode)} · Membre depuis ${since}`}
       level={levelFromXp(s.xp)}

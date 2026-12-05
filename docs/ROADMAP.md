@@ -35,8 +35,15 @@ Serveur Socket.IO, matchmaking par MMR, duels classés et amicaux, invitations, 
 ## Phase 5 — Compétition
 Elo/MMR, rangs, XP globale et thématique en base, classements (périodes, zones), saisons, titres historiques.
 
-## Phase 6 — Progression & cosmétiques
-Missions, succès, titres, QP, boutique, inventaire, personnalisation du profil.
+## Phase 6 — Progression & cosmétiques (en cours, avancée avant la phase 3)
+- 🟡 Missions quotidiennes et hebdomadaires, coffres, série de jours et gels ✅ (en attente de la migration en base)
+- 🟡 Maîtrise de thème (4 paliers, cadre au palier Expert) ✅ ; Encyclopédie affichée sur la page Missions, pas encore sur la page du thème
+- 🟡 Succès permanents et 43 cadres ✅ ; Compétiteur (phase 4), Grimpeur (phase 5), Esprit d'Équipe (mis de côté) pas encore atteignables
+- ✅ QP : gains en jouant (plafond 100/jour), registre idempotent, solde dans l'en-tête
+- ✅ Cadre et titre équipés sur le profil et dans l'en-tête
+- ⏳ Thème du jour (XP x2), thème de la semaine, titres « Pionnier », mission du week-end
+- ⏳ Boutique, inventaire, achat de gels de série
+- ⏳ Cadres pour Minecraft, Égypte, Culture générale, Mythologie, Harry Potter
 
 ## Phase 7 — Social
 Amis, présence, chat global, notifications, signalements, modération.

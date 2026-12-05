@@ -15,7 +15,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/", label: "Accueil", icon: Home },
   { href: "/explore", label: "Explorer", icon: Compass },
   { href: "/leaderboards", label: "Classements", icon: Trophy, comingInPhase: 5 },
-  { href: "/missions", label: "Missions", icon: Target, comingInPhase: 6 },
+  { href: "/missions", label: "Missions", icon: Target },
   { href: "/friends", label: "Amis", icon: Users, comingInPhase: 7 },
   { href: "/shop", label: "Boutique", icon: ShoppingBag, comingInPhase: 6 },
 ];

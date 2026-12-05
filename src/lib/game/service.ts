@@ -8,15 +8,21 @@ import {
   serveNext,
   submitAnswer,
   summarize,
+  type SoloSession,
 } from "./engine";
 import { buildSoloResultPayload } from "./result-payload";
 import { selectQuestions } from "./select-questions";
+import type { ProgressEvent } from "@/lib/progression/missions";
 import { memorySessionStore, type SessionStore, type StoredGame } from "./session-store";
 
 /** Persistence hooks for signed-in players (database mode only). */
 export interface PlayerData {
   recentQuestionIds(userId: string, themeId: string, limit: number): Promise<string[]>;
   recordSoloResult(matchId: string, payload: ReturnType<typeof buildSoloResultPayload>): Promise<boolean>;
+  /** Missions, streak, mastery and achievements (Phase 6). Idempotent per match. */
+  recordProgress?(userId: string, session: SoloSession): Promise<unknown>;
+  /** Rewards earned by this match, for the end-of-game recap. */
+  gameEvents?(userId: string, matchId: string): Promise<ProgressEvent[]>;
 }
 
 /**
@@ -39,6 +45,14 @@ export function createGameService(deps: {
   const record = async (game: StoredGame) => {
     if (!playerData || !game.ownerId || game.session.status !== "finished") return;
     await playerData.recordSoloResult(game.session.id, buildSoloResultPayload(game.session));
+    if (playerData.recordProgress) {
+      // Missions must never break a game: the result is already saved.
+      try {
+        await playerData.recordProgress(game.ownerId, game.session);
+      } catch (err) {
+        console.error("recordProgress", err);
+      }
+    }
   };
 
   return {
@@ -101,7 +115,11 @@ export function createGameService(deps: {
       authorize(game, userId);
       const summary = summarize(game.session);
       await record(game); // idempotent safety net
-      return { ...summary, saved: Boolean(game.ownerId && playerData) };
+      let progress: ProgressEvent[] | null = null;
+      if (game.ownerId && playerData?.gameEvents) {
+        progress = await playerData.gameEvents(game.ownerId, gameId).catch(() => []);
+      }
+      return { ...summary, saved: Boolean(game.ownerId && playerData), progress };
     },
   };
 }

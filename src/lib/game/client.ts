@@ -1,6 +1,7 @@
 "use client";
 
 import type { PublicQuestion } from "@/lib/types";
+import type { ProgressEvent } from "@/lib/progression/missions";
 import type { AnswerResult, GameSummary as EngineSummary } from "./engine";
 
 /** Typed client for the game API. Holds no game logic: the server decides. */
@@ -42,4 +43,4 @@ export const gameApi = {
 };
 
 export type { AnswerResult };
-export type GameSummary = EngineSummary & { saved: boolean };
+export type GameSummary = EngineSummary & { saved: boolean; progress: ProgressEvent[] | null };

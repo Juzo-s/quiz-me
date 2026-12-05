@@ -83,6 +83,23 @@ export interface AccountSummary {
   username?: string;
   avatarHue?: number;
   email?: string | null;
+  /** Quiz Points balance (signed in). */
+  qp?: number;
+  /** Equipped profile frame image. */
+  frameSrc?: string | null;
+}
+
+/** Balance and equipped frame. Missing tables (migration not run yet) must not break the header. */
+async function accountLook(userId: string): Promise<{ qp: number; frameSrc: string | null }> {
+  try {
+    const progression = await import("@/lib/progression/service");
+    const [qp, look] = await Promise.all([progression.getBalance(userId), progression.getEquippedLook(userId)]);
+    return { qp, frameSrc: look.frameSrc };
+  } catch (err) {
+    unstable_rethrow(err);
+    console.error("accountLook", err);
+    return { qp: 0, frameSrc: null };
+  }
 }
 
 export async function getAccountSummary(): Promise<AccountSummary> {
@@ -95,7 +112,8 @@ export async function getAccountSummary(): Promise<AccountSummary> {
     return { status: "guest" };
   }
   if (a.status === "signed_in") {
-    return { status: a.status, username: a.profile.username, avatarHue: a.profile.avatarHue, email: a.email };
+    const look = await accountLook(a.userId);
+    return { status: a.status, username: a.profile.username, avatarHue: a.profile.avatarHue, email: a.email, ...look };
   }
   if (a.status === "needs_profile") return { status: a.status, email: a.email };
   return { status: a.status };
