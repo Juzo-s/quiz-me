@@ -53,4 +53,23 @@ describe("game service", () => {
     expect(playerData.recentQuestionIds).not.toHaveBeenCalled();
     expect(playerData.recordSoloResult).not.toHaveBeenCalled();
   });
+
+  it("runs mission progress after recording, never failing the game, and returns the recap", async () => {
+    const { service, playerData, tick } = setup();
+    playerData.recordProgress = vi.fn(async () => {
+      throw new Error("missions table missing");
+    });
+    playerData.gameEvents = vi.fn(async () => [{ kind: "qp" as const, label: "Partie terminée", qp: 10 }]);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const g = await service.startSolo("culture-generale", "user-a");
+    for (let i = 0; i < g.questionCount; i++) {
+      await service.next(g.gameId, "user-a");
+      tick(2000);
+      await service.answer(g.gameId, i, null, "user-a");
+    }
+    expect(playerData.recordProgress).toHaveBeenCalledWith("user-a", expect.objectContaining({ id: g.gameId, status: "finished" }));
+    const summary = await service.summary(g.gameId, "user-a");
+    expect(summary.progress).toEqual([{ kind: "qp", label: "Partie terminée", qp: 10 }]);
+    errors.mockRestore();
+  });
 });

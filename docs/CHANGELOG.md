@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — 2026-12-05 — Missions, Quiz Points et cadres de profil (phase 6, partie 1)
+### Ajouté
+- Page Missions : 3 missions par jour (facile, moyenne, difficile, une relance par jour) et coffre du jour (+50 QP, +50 XP) ; 5 missions par semaine et coffre de la semaine (+300 QP, titre « Assidu de <mois> »).
+- Série de jours avec bonus de 10 à 100 QP sur 7 jours, gels de série (un tous les 7 jours, 2 au maximum).
+- Maîtrise de thème : Initié (10 parties), Connaisseur (150 bonnes réponses), Expert (400 bonnes réponses et 3 parties parfaites, donne le cadre du thème), Maître (90 % des questions réussies et 10 parties parfaites).
+- 16 succès permanents avec paliers ; chaque cercle donne son cadre et un titre. Compétiteur, Grimpeur et Esprit d'Équipe sont affichés mais pas encore atteignables.
+- QP gagnés en jouant : 5 par partie, +5 à 6/8, +15 pour une partie parfaite, plafonnés à 100 par jour.
+- Solde de QP dans l'en-tête, récapitulatif des récompenses en fin de partie, vitrine de cadres et choix du cadre et du titre sur le profil. Le cadre équipé entoure l'avatar.
+- 43 cadres détourés dans `public/frames/` (27 thèmes, 15 cercles, Missions).
+- Migration `20261205120000_phase6_missions.sql` : `player_progress`, `qp_ledger` (référence unique par joueur, chaque récompense n'est créditée qu'une fois), `user_wallets`, `user_cosmetics`, cadre et titre équipés sur `profiles`.
+### Sécurité
+- Toute la progression est calculée par le serveur à partir des parties qu'il a chronométrées. Le navigateur ne fait que demander une récompense par sa référence ; le serveur vérifie qu'elle est gagnée.
+- Une erreur des missions n'empêche jamais l'enregistrement d'une partie.
+
 ## 0.2.2 — 2026-12-05 — Correctif partie solo
 ### Corrigé
 - Partie solo : l'erreur « Une erreur est survenue côté serveur » après 1 ou 2 questions. Le bouton Suivant (ou Entrée) et le passage automatique pouvaient demander deux fois la question suivante ; avec la base de données, la seconde demande était refusée. Le client n'avance plus qu'une fois par question, et le serveur renvoie la question en cours au lieu d'une erreur si la demande arrive en double.

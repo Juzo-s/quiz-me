@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Keyboard, RotateCcw, Target, Trophy, Volume2, VolumeX, WifiOff, X, Zap } from "lucide-react";
+import { ArrowRight, Check, Clock, Coins, Flame, Gift, Keyboard, RotateCcw, Target, Trophy, Volume2, VolumeX, WifiOff, X, Zap } from "lucide-react";
 import { ThemeCover } from "@/components/quiz/theme-cover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -529,6 +529,8 @@ function Results({ theme, summary, onReplay }: { theme: ThemeInfo; summary: Game
         </div>
       </dl>
 
+      {summary.progress && summary.progress.length > 0 && <ProgressRecap events={summary.progress} />}
+
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Button size="lg" className="flex-1" onClick={onReplay}><RotateCcw /> Rejouer</Button>
         <Button size="lg" variant="secondary" className="flex-1" asChild>
@@ -539,6 +541,39 @@ function Results({ theme, summary, onReplay }: { theme: ThemeInfo; summary: Game
       <p className="mt-4 text-center text-xs text-subtle">
         {summary.saved ? "Partie enregistrée sur ton compte." : "Partie enregistrée sur cet appareil."}
       </p>
+    </div>
+  );
+}
+
+/** Missions and QP earned by the game that just ended (computed by the server). */
+function ProgressRecap({ events }: { events: NonNullable<GameSummary["progress"]> }) {
+  const credited = events.filter((e) => e.kind !== "reward");
+  const toClaim = events.filter((e) => e.kind === "reward");
+  return (
+    <div className="mt-4 rounded-lg border border-border bg-surface p-3 text-sm">
+      <ul className="space-y-1.5">
+        {credited.map((e) => (
+          <li key={e.label} className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-muted">
+              {e.kind === "streak" ? <Flame className="size-3.5 text-legendary" /> : <Coins className="size-3.5 text-legendary" />} {e.label}
+            </span>
+            <span className="font-medium tabular-nums text-legendary">+{e.qp} QP</span>
+          </li>
+        ))}
+        {toClaim.map((e) => (
+          <li key={e.label} className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5">
+              <Gift className="size-3.5 text-primary" /> {e.label}
+            </span>
+            <span className="text-xs text-muted tabular-nums">+{formatNumber(e.qp)} QP à récupérer</span>
+          </li>
+        ))}
+      </ul>
+      {toClaim.length > 0 && (
+        <Button asChild size="sm" variant="secondary" className="mt-3 w-full">
+          <Link href="/missions"><Gift /> Récupérer mes récompenses</Link>
+        </Button>
+      )}
     </div>
   );
 }

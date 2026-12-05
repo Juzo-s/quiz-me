@@ -23,6 +23,12 @@ export interface ThemeRef {
 export interface ProfileViewProps {
   name: string;
   avatarHue?: number;
+  /** Equipped profile frame. */
+  frameSrc?: string | null;
+  /** Equipped title, shown under the name. */
+  title?: string;
+  /** Frames and titles (own account only). */
+  cosmeticsSlot?: React.ReactNode;
   badge: string;
   subtitle: string;
   level: LevelProgress;
@@ -36,7 +42,7 @@ export interface ProfileViewProps {
   footer: React.ReactNode;
 }
 
-export function ProfileView({ name, avatarHue, badge, subtitle, level, stats, records, history, favorites, favoritesSlot, footer }: ProfileViewProps) {
+export function ProfileView({ name, avatarHue, frameSrc, title, cosmeticsSlot, badge, subtitle, level, stats, records, history, favorites, favoritesSlot, footer }: ProfileViewProps) {
   return (
     <div className="space-y-6">
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -51,12 +57,13 @@ export function ProfileView({ name, avatarHue, badge, subtitle, level, stats, re
           </svg>
         </div>
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end">
-          <Avatar name={name} hue={avatarHue} size="xl" className="relative -mt-10 ring-4 ring-surface" />
+          <Avatar name={name} hue={avatarHue} size="xl" frameSrc={frameSrc} className={frameSrc ? "relative -mt-10" : "relative -mt-10 ring-4 ring-surface"} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold tracking-tight">{name}</h1>
               <Badge variant="outline">{badge}</Badge>
             </div>
+            {title && <p className="mt-0.5 text-[13px] font-medium text-legendary">{title}</p>}
             <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>
           </div>
           <div className="w-full sm:w-56">
@@ -85,6 +92,8 @@ export function ProfileView({ name, avatarHue, badge, subtitle, level, stats, re
           ))}
         </dl>
       </section>
+
+      {cosmeticsSlot}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="records" className="space-y-3">

@@ -24,3 +24,5 @@ export async function recordSoloResult(matchId: string, payload: SoloResultPaylo
   if (error) throw new Error(`record_solo_result: ${error.message}`);
   return data === true;
 }
+
+export { recordGameProgress as recordProgress, gameEvents } from "@/lib/progression/service";
