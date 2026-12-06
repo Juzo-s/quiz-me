@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.5.0 — 2026-12-06 — Page d'administration
+## 0.6.0 — 2026-12-06 — Page d'administration
 ### Ajouté
 - Page `/admin` (lien « Administration » dans le menu du compte, visible seulement par l'équipe) : statistiques du site (comptes, joueurs actifs, parties par jour sur 14 jours, thèmes les plus joués, QP en circulation, sanctions) et journal des actions.
 - `/admin/players` : recherche par pseudo, fiche joueur, et actions : donner ou retirer des QP, changer le pseudo, bannir (1 h à définitif, avec raison), mettre en sourdine, régler le niveau d'un thème, donner un palier de maîtrise, donner ou retirer un cadre.
 - Un joueur banni ou en sourdine voit un bandeau avec la date de fin et la raison.
-- Migration `20261206120000_admin.sql` : `user_restrictions`, `admin_actions`, `admin_adjust_qp`, `admin_site_stats`.
+- Migration `20261206130000_admin.sql` : `user_restrictions`, `admin_actions`, `admin_adjust_qp`, `admin_site_stats`.
 ### Sécurité
 - Tout est vérifié côté serveur : rôle lu en base à chaque action, règles dans `src/lib/admin/permissions.ts`. Modérateur : pseudo, ban, sourdine. Admin : en plus QP, niveaux, paliers, cadres. Personne ne se sanctionne soi-même ; un membre de l'équipe ne peut être sanctionné que par un rôle supérieur.
 - Le ban bloque aussi la connexion dans Supabase Auth, le lancement de parties avec ce compte et les récompenses.
