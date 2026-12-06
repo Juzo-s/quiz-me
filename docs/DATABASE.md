@@ -16,7 +16,7 @@ PostgreSQL (Supabase). Migrations versionnées dans `supabase/migrations/`, cont
 | Utilisateurs | `profiles` (pseudo unique insensible à la casse, pays ISO), `user_roles`, `user_statistics`, `user_theme_statistics` |
 | Contenu | `categories`, `quiz_themes`, `questions`, `question_options` (une seule bonne réponse par question, index unique partiel) |
 | Jeu | `matches` (état du moteur en `jsonb`, `revision` pour le verrou optimiste), `match_players`, `match_questions` (instantané), `match_answers`, `player_question_history` |
-| Progression (phase 6) | `player_progress` (compteurs jour / semaine / vie / thèmes en `jsonb`, verrou optimiste), `qp_ledger` (`unique (user_id, ref)` : une récompense n'est créditée qu'une fois), `user_wallets`, `user_cosmetics` ; `profiles.equipped_frame`, `profiles.equipped_title`. Fonctions serveur : `grant_reward`, `theme_mastery_counts`, `theme_perfect_counts`. Les règles des missions sont dans `src/lib/progression/missions-config.ts`. |
+| Progression (phase 6) | `player_progress` (compteurs jour / semaine / vie / thèmes en `jsonb`, verrou optimiste), `qp_ledger` (`unique (user_id, ref)` : une récompense n'est créditée qu'une fois), `user_wallets`, `user_cosmetics` ; `profiles.equipped_frame`, `profiles.equipped_title`, `profiles.avatar_path` (photo dans le bucket Storage public `avatars`, écrit uniquement par le serveur). Fonctions serveur : `grant_reward`, `theme_mastery_counts`, `theme_perfect_counts`. Les règles des missions sont dans `src/lib/progression/missions-config.ts`. |
 
 Identifiants du contenu : `text` lisibles (`th-jjk`, `th-jjk-q001`) pour garder les ids du seed ; les nouveaux contenus reçoivent un UUID texte par défaut.
 

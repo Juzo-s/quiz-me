@@ -24,7 +24,7 @@ Légende : ✅ fait et testé · 🟡 partiel · ⏳ à faire
 - ✅ Parties solo en base (`matches`), résultats et historique par compte, anti-répétition serveur
 - 🟡 Progression invité : reste sur l'appareil ; non importée dans le compte (elle est déclarée par le navigateur, donc non fiable)
 - ⏳ Favoris en base (encore stockés sur l'appareil)
-- ⏳ Modification du profil (pays avec délai, bio, avatar)
+- 🟡 Modification du profil : photo de profil ✅ (après la migration `20261206120000_profile_avatars.sql`) ; pays avec délai et bio à faire
 - ⏳ Nettoyage planifié des parties expirées (`purge_expired_matches()` existe, pas encore programmé)
 
 ## Phase 3 — Gameplay cœur

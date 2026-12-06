@@ -5,6 +5,7 @@ import { countryName } from "@/lib/countries";
 import type { PlayerOverview } from "@/lib/player/overview.server";
 import { levelFromXp } from "@/lib/progression/config";
 import { formatNumber } from "@/lib/utils";
+import { AvatarEditor } from "./avatar-editor";
 import { CosmeticsPicker, type FrameEntry } from "./cosmetics-picker";
 import { FavoritesFromDevice } from "./favorites-from-device";
 import { ProfileView, type ThemeRef } from "./profile-view";
@@ -17,8 +18,17 @@ export interface ProfileCosmetics {
 }
 
 export function AccountProfile({
-  profile, roles, overview, themes, cosmetics,
-}: { profile: Profile; roles: Role[]; overview: PlayerOverview; themes: ThemeRef[]; cosmetics: ProfileCosmetics | null }) {
+  profile, roles, overview, themes, cosmetics, providerAvatarUrl, photosEnabled,
+}: {
+  profile: Profile;
+  roles: Role[];
+  overview: PlayerOverview;
+  themes: ThemeRef[];
+  cosmetics: ProfileCosmetics | null;
+  providerAvatarUrl: string | null;
+  /** False until the avatars migration has run: the editor stays hidden instead of failing. */
+  photosEnabled: boolean;
+}) {
   const equippedFrame = cosmetics?.frames.find((f) => f.id === cosmetics.equippedFrame);
   const equippedTitle = cosmetics?.titles.find((t) => t.id === cosmetics.equippedTitle);
   const byId = new Map(themes.map((t) => [t.id, t]));
@@ -30,6 +40,16 @@ export function AccountProfile({
     <ProfileView
       name={profile.username}
       avatarHue={profile.avatarHue}
+      avatarSrc={profile.avatarUrl}
+      photoSlot={photosEnabled && (
+        <AvatarEditor
+          name={profile.username}
+          hue={profile.avatarHue}
+          avatarUrl={profile.avatarUrl}
+          frameSrc={equippedFrame?.src ?? null}
+          providerAvatarUrl={providerAvatarUrl}
+        />
+      )}
       frameSrc={equippedFrame?.src ?? null}
       title={equippedTitle?.label}
       cosmeticsSlot={cosmetics && <CosmeticsPicker {...cosmetics} />}
