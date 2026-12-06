@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { Header } from "@/components/layout/header";
+import { RestrictionNotice } from "@/components/layout/restriction-notice";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { getAccountSummary } from "@/lib/auth/session";
@@ -23,6 +25,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <div className="flex min-w-0 flex-1 flex-col">
         <Header searchEntries={searchEntries} account={account} />
         <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-24 pt-6 md:px-8 md:pb-12">
+          <Suspense>
+            <RestrictionNotice account={account} />
+          </Suspense>
           {children}
         </main>
       </div>

@@ -17,10 +17,11 @@ PostgreSQL (Supabase). Migrations versionnées dans `supabase/migrations/`, cont
 | Contenu | `categories`, `quiz_themes`, `questions`, `question_options` (une seule bonne réponse par question, index unique partiel) |
 | Jeu | `matches` (état du moteur en `jsonb`, `revision` pour le verrou optimiste), `match_players`, `match_questions` (instantané), `match_answers`, `player_question_history` |
 | Progression (phase 6) | `player_progress` (compteurs jour / semaine / vie / thèmes en `jsonb`, verrou optimiste), `qp_ledger` (`unique (user_id, ref)` : une récompense n'est créditée qu'une fois), `user_wallets`, `user_cosmetics` ; `profiles.equipped_frame`, `profiles.equipped_title`. Fonctions serveur : `grant_reward`, `theme_mastery_counts`, `theme_perfect_counts`. Les règles des missions sont dans `src/lib/progression/missions-config.ts`. |
+| Administration | `user_restrictions` (ban et sourdine : date de fin et raison ; le joueur ne lit que la sienne), `admin_actions` (journal de chaque action, serveur seulement). Fonctions serveur : `admin_adjust_qp` (donne ou retire des QP, jamais sous zéro, passe par `qp_ledger`), `admin_site_stats` (chiffres du tableau de bord). |
 
 Identifiants du contenu : `text` lisibles (`th-jjk`, `th-jjk-q001`) pour garder les ids du seed ; les nouveaux contenus reçoivent un UUID texte par défaut.
 
-Prévues pour les phases suivantes : `question_translations`, `question_reports`, `favorites`, `matchmaking_queue`, `player_ratings`, `seasons`, `leaderboard_*`, `friendships`, `chat_*`, `notifications`, `reports`, `moderation_actions`, `admin_audit_logs`, `game_settings`.
+Prévues pour les phases suivantes : `question_translations`, `question_reports`, `favorites`, `matchmaking_queue`, `player_ratings`, `seasons`, `leaderboard_*`, `friendships`, `chat_*`, `notifications`, `reports`, `game_settings`.
 
 ## Sécurité
 

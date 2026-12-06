@@ -55,7 +55,9 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
         ? "Connexion perdue. Vérifie ta connexion puis réessaie."
         : err instanceof ApiError && err.status === 404
           ? "Cette partie a expiré. Lance une nouvelle partie."
-          : "Une erreur est survenue côté serveur.";
+          : err instanceof ApiError && err.code === "banned"
+            ? "Ce compte est suspendu : tu ne peux pas lancer de partie."
+            : "Une erreur est survenue côté serveur.";
     setPhase({ kind: "error", message, retry });
   }, []);
 

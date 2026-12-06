@@ -29,6 +29,13 @@ export function xpToNext(level: number): number {
   return Math.round(XP_CONFIG.levelBase * Math.pow(level, XP_CONFIG.levelExponent));
 }
 
+/** Total XP at which `level` starts (level 1 starts at 0). */
+export function totalXpForLevel(level: number): number {
+  let total = 0;
+  for (let l = 1; l < Math.max(1, Math.floor(level)); l++) total += xpToNext(l);
+  return total;
+}
+
 export interface LevelProgress {
   level: number;
   xpIntoLevel: number;
