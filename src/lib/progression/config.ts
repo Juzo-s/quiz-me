@@ -103,4 +103,18 @@ export const PROFILE_CONFIG = {
   password: { min: 8, max: 72 },
   /** Minimum days between two country changes (country drives leaderboards). */
   countryChangeCooldownDays: 30,
+  /** Profile photo. The server re-encodes every upload, so only the limits on the way in matter. */
+  avatar: {
+    /** Largest file the server accepts (bytes). The browser shrinks bigger photos first. */
+    maxUploadBytes: 2 * 1024 * 1024,
+    /** Largest file the player can pick before the browser shrinks it. */
+    maxPickBytes: 15 * 1024 * 1024,
+    /** Side of the stored square image (px) and of the browser-side downscale. */
+    storedSize: 256,
+    clientSize: 768,
+    /** Refuse images with more pixels than this (decompression bombs). */
+    maxInputPixels: 40_000_000,
+    webpQuality: 82,
+    acceptedTypes: ["image/jpeg", "image/png", "image/webp"],
+  },
 } as const;

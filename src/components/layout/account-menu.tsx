@@ -22,7 +22,7 @@ export function AccountMenu({ account: accountPromise }: { account: Promise<Acco
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className="ml-1 cursor-pointer rounded-full" aria-label="Menu du compte">
-          <Avatar name={signedIn ? name : "Invité"} hue={account.avatarHue ?? 262} size="sm" frameSrc={account.frameSrc} />
+          <Avatar name={signedIn ? name : "Invité"} hue={account.avatarHue ?? 262} size="sm" src={signedIn ? account.avatarUrl : null} frameSrc={account.frameSrc} />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">

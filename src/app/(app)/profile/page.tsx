@@ -29,7 +29,13 @@ async function ProfileContent() {
 
   if (account.status === "signed_in") {
     const [overview, cosmetics] = await Promise.all([getPlayerOverview(account.userId), loadCosmetics(account.userId, allThemes)]);
-    return <AccountProfile profile={account.profile} roles={account.roles} overview={overview} themes={themes} cosmetics={cosmetics} />;
+    return (
+      <AccountProfile
+        profile={account.profile} roles={account.roles} overview={overview} themes={themes} cosmetics={cosmetics}
+        providerAvatarUrl={account.providerAvatarUrl}
+        photosEnabled={account.avatarsEnabled}
+      />
+    );
   }
   if (account.status === "needs_profile") {
     return (

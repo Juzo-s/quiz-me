@@ -2,13 +2,16 @@ import Image from "next/image";
 import { FRAME_SCALE } from "@/lib/progression/cosmetics";
 import { cn } from "@/lib/utils";
 
-/** Initials avatar, with the player's equipped frame drawn around it. */
+const PIXELS = { sm: 28, md: 32, lg: 48, xl: 80 } as const;
+
+/** Player avatar: profile photo, or initials, with the equipped frame drawn around it. */
 export function Avatar({
   name,
   hue = 262,
   size = "md",
   className,
   frameSrc,
+  src,
 }: {
   name: string;
   hue?: number;
@@ -16,10 +19,21 @@ export function Avatar({
   className?: string;
   /** Equipped profile frame (transparent image drawn over the avatar). */
   frameSrc?: string | null;
+  /** Profile photo URL. Already a small square WebP, so served as is. */
+  src?: string | null;
 }) {
   const initials = name.replace(/[^\p{L}\d ]/gu, "").slice(0, 2).toUpperCase() || "?";
   const sizes = { sm: "size-7 text-[11px]", md: "size-8 text-xs", lg: "size-12 text-base", xl: "size-20 text-2xl" };
-  const face = (
+  const face = src ? (
+    <Image
+      src={src}
+      alt=""
+      width={PIXELS[size] * 2}
+      height={PIXELS[size] * 2}
+      unoptimized
+      className={cn("shrink-0 rounded-full bg-surface-hover object-cover", sizes[size].split(" ")[0], !frameSrc && className)}
+    />
+  ) : (
     <span
       className={cn(
         "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold",

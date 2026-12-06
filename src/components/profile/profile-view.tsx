@@ -23,6 +23,10 @@ export interface ThemeRef {
 export interface ProfileViewProps {
   name: string;
   avatarHue?: number;
+  /** Profile photo URL. */
+  avatarSrc?: string | null;
+  /** Profile photo editor (own account only). */
+  photoSlot?: React.ReactNode;
   /** Equipped profile frame. */
   frameSrc?: string | null;
   /** Equipped title, shown under the name. */
@@ -42,7 +46,7 @@ export interface ProfileViewProps {
   footer: React.ReactNode;
 }
 
-export function ProfileView({ name, avatarHue, frameSrc, title, cosmeticsSlot, badge, subtitle, level, stats, records, history, favorites, favoritesSlot, footer }: ProfileViewProps) {
+export function ProfileView({ name, avatarHue, avatarSrc, photoSlot, frameSrc, title, cosmeticsSlot, badge, subtitle, level, stats, records, history, favorites, favoritesSlot, footer }: ProfileViewProps) {
   return (
     <div className="space-y-6">
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -57,7 +61,7 @@ export function ProfileView({ name, avatarHue, frameSrc, title, cosmeticsSlot, b
           </svg>
         </div>
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end">
-          <Avatar name={name} hue={avatarHue} size="xl" frameSrc={frameSrc} className={frameSrc ? "relative -mt-10" : "relative -mt-10 ring-4 ring-surface"} />
+          <Avatar name={name} hue={avatarHue} size="xl" src={avatarSrc} frameSrc={frameSrc} className={frameSrc ? "relative -mt-10" : "relative -mt-10 ring-4 ring-surface"} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold tracking-tight">{name}</h1>
@@ -92,6 +96,8 @@ export function ProfileView({ name, avatarHue, frameSrc, title, cosmeticsSlot, b
           ))}
         </dl>
       </section>
+
+      {photoSlot}
 
       {cosmeticsSlot}
 

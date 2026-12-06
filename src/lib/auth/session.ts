@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { getPublicSupabaseEnv, isDatabaseEnabled } from "@/lib/supabase/config";
 import { createSessionClient, getAdminClient } from "@/lib/supabase/server";
+import { avatarUrl, providerAvatarUrl } from "@/lib/profile/avatar";
 import { parseEnabledProviders, suggestUsername, type OAuthProviderInfo } from "./providers";
 import { isRole, type Role } from "./roles";
 
@@ -17,6 +18,8 @@ export interface Profile {
   username: string;
   countryCode: string;
   avatarHue: number;
+  /** Uploaded profile photo (public URL), or null for the initials avatar. */
+  avatarUrl: string | null;
   bio: string | null;
   createdAt: string;
   countryChangedAt: string;
@@ -26,7 +29,17 @@ export type Account =
   | { status: "unavailable" } // Supabase not configured: demo mode
   | { status: "guest" }
   | { status: "needs_profile"; userId: string; email: string | null; suggestedUsername: string | null }
-  | { status: "signed_in"; userId: string; email: string | null; profile: Profile; roles: Role[] };
+  | {
+      status: "signed_in";
+      userId: string;
+      email: string | null;
+      profile: Profile;
+      roles: Role[];
+      /** Photo from Discord / Google / X sign-in, offered as a one-click profile photo. */
+      providerAvatarUrl: string | null;
+      /** The profile-photo migration has run (column present). */
+      avatarsEnabled: boolean;
+    };
 
 export function accountsEnabled(): boolean {
   return isDatabaseEnabled();
@@ -58,7 +71,8 @@ export const getAccount = cache(async (): Promise<Account> => {
   const db = getAdminClient();
   const [profile, roles] = await Promise.all([
     db.from("profiles")
-      .select("id, username, country_code, avatar_hue, bio, created_at, country_changed_at")
+      // `*` so a missing `avatar_path` column (migration not run yet) doesn't break sign-in.
+      .select("*")
       .eq("id", userId)
       .maybeSingle(),
     db.from("user_roles").select("role").eq("user_id", userId),
@@ -74,11 +88,14 @@ export const getAccount = cache(async (): Promise<Account> => {
     userId,
     email,
     roles: (roles.data ?? []).map((r) => r.role as string).filter(isRole),
+    providerAvatarUrl: providerAvatarUrl(claims.user_metadata),
+    avatarsEnabled: "avatar_path" in p,
     profile: {
       id: p.id,
       username: p.username,
       countryCode: p.country_code,
       avatarHue: p.avatar_hue,
+      avatarUrl: avatarUrl(getPublicSupabaseEnv()?.url, p.avatar_path),
       bio: p.bio,
       createdAt: p.created_at,
       countryChangedAt: p.country_changed_at,
@@ -91,6 +108,7 @@ export interface AccountSummary {
   status: Account["status"];
   username?: string;
   avatarHue?: number;
+  avatarUrl?: string | null;
   email?: string | null;
   /** Quiz Points balance (signed in). */
   qp?: number;
@@ -122,7 +140,7 @@ export async function getAccountSummary(): Promise<AccountSummary> {
   }
   if (a.status === "signed_in") {
     const look = await accountLook(a.userId);
-    return { status: a.status, username: a.profile.username, avatarHue: a.profile.avatarHue, email: a.email, ...look };
+    return { status: a.status, username: a.profile.username, avatarHue: a.profile.avatarHue, avatarUrl: a.profile.avatarUrl, email: a.email, ...look };
   }
   if (a.status === "needs_profile") return { status: a.status, email: a.email };
   return { status: a.status };
