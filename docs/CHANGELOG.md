@@ -11,6 +11,17 @@
 - Le ban bloque aussi la connexion dans Supabase Auth, le lancement de parties avec ce compte et les récompenses.
 - La sourdine est enregistrée mais n'a encore aucun effet : il n'y a pas encore de chat (phase 7).
 
+## 0.5.0 — 2026-12-06 — Photo de profil
+### Ajouté
+- Section « Photo de profil » sur Mon profil : ajouter, changer ou retirer sa photo, avec aperçu dans le cadre équipé avant d'enregistrer.
+- Bouton « Photo Discord » (ou Google / X) pour reprendre la photo du compte de connexion.
+- La photo remplace les initiales dans l'en-tête et sur le profil ; le cadre équipé reste dessiné par-dessus.
+- Migration `20261206120000_profile_avatars.sql` : colonne `profiles.avatar_path` et bucket Storage public `avatars` (WebP uniquement, 512 Ko max).
+### Sécurité
+- Le navigateur n'écrit jamais dans Storage : la photo passe par une Server Action qui vérifie la session, décode l'image (JPEG, PNG ou WebP, 2 Mo max), la recadre en 256 px WebP et supprime les métadonnées (EXIF, GPS). Aucune règle RLS d'écriture sur `storage.objects`.
+- La photo du service de connexion n'est téléchargée que depuis les domaines de Discord, Google et X.
+- Tant que la migration n'est pas lancée, la section reste masquée et le reste du site fonctionne.
+
 ## 0.4.0 — 2026-12-05 — Connexion avec Google, Discord et X
 ### Ajouté
 - Boutons « Continuer avec Google / Discord / X (Twitter) » sur les pages Connexion et Créer un compte, via Supabase Auth (PKCE).
