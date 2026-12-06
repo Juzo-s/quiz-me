@@ -6,6 +6,8 @@ import { createSessionClient, getAdminClient } from "@/lib/supabase/server";
 import { avatarUrl, providerAvatarUrl } from "@/lib/profile/avatar";
 import { parseEnabledProviders, suggestUsername, type OAuthProviderInfo } from "./providers";
 import { isRole, type Role } from "./roles";
+import { isStaff } from "@/lib/admin/permissions";
+import { getRestriction } from "@/lib/admin/restrictions.server";
 
 /**
  * Data Access Layer for the signed-in user. Everything that needs "who is
@@ -114,6 +116,11 @@ export interface AccountSummary {
   qp?: number;
   /** Equipped profile frame image. */
   frameSrc?: string | null;
+  /** Can open the admin panel. */
+  staff?: boolean;
+  /** Active ban or mute, shown as a notice to the player. */
+  banned?: { until: string; reason: string | null } | null;
+  muted?: { until: string; reason: string | null } | null;
 }
 
 /** Balance and equipped frame. Missing tables (migration not run yet) must not break the header. */
@@ -139,8 +146,11 @@ export async function getAccountSummary(): Promise<AccountSummary> {
     return { status: "guest" };
   }
   if (a.status === "signed_in") {
-    const look = await accountLook(a.userId);
-    return { status: a.status, username: a.profile.username, avatarHue: a.profile.avatarHue, avatarUrl: a.profile.avatarUrl, email: a.email, ...look };
+    const [look, restriction] = await Promise.all([accountLook(a.userId), getRestriction(a.userId)]);
+    return {
+      status: a.status, username: a.profile.username, avatarHue: a.profile.avatarHue, avatarUrl: a.profile.avatarUrl, email: a.email, ...look,
+      staff: isStaff(a.roles), banned: restriction.banned, muted: restriction.muted,
+    };
   }
   if (a.status === "needs_profile") return { status: a.status, email: a.email };
   return { status: a.status };

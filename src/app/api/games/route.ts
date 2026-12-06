@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isBanned } from "@/lib/admin/restrictions.server";
 import { getUserId } from "@/lib/auth/session";
 import { getGameService } from "@/lib/game/service";
 import { errorResponse, noStore, readJson } from "@/lib/game/http";
@@ -15,6 +16,9 @@ export async function POST(req: Request) {
   }
   try {
     const [service, userId] = await Promise.all([getGameService(), getUserId()]);
+    if (userId && (await isBanned(userId))) {
+      return NextResponse.json({ error: "banned", message: "Ce compte est suspendu." }, { status: 403 });
+    }
     return NextResponse.json(await service.startSolo(themeSlug, userId, recentlySeen), noStore);
   } catch (err) {
     return errorResponse(err);

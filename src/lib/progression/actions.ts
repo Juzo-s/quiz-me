@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isBanned } from "@/lib/admin/restrictions.server";
 import { getUserId } from "@/lib/auth/session";
 import * as progression from "./service";
 
@@ -15,6 +16,15 @@ export interface ActionResult {
 }
 
 const NOT_SIGNED_IN: ActionResult = { ok: false, message: "Connecte-toi pour récupérer tes récompenses." };
+const BANNED: ActionResult = { ok: false, message: "Ce compte est suspendu." };
+
+/** Signed-in, not banned player, or the result to return instead. */
+async function player(): Promise<{ userId: string } | ActionResult> {
+  const userId = await getUserId();
+  if (!userId || !progression.progressionEnabled()) return NOT_SIGNED_IN;
+  if (await isBanned(userId)) return BANNED;
+  return { userId };
+}
 
 function refresh() {
   revalidatePath("/missions");
@@ -23,8 +33,9 @@ function refresh() {
 }
 
 export async function claimRewardAction(ref: string): Promise<ActionResult> {
-  const userId = await getUserId();
-  if (!userId || !progression.progressionEnabled()) return NOT_SIGNED_IN;
+  const p = await player();
+  if (!("userId" in p)) return p;
+  const { userId } = p;
   if (typeof ref !== "string" || ref.length > 120) return { ok: false, message: "Récompense inconnue." };
   const r = await progression.claimReward(userId, ref);
   refresh();
@@ -32,16 +43,18 @@ export async function claimRewardAction(ref: string): Promise<ActionResult> {
 }
 
 export async function claimAllAction(): Promise<ActionResult> {
-  const userId = await getUserId();
-  if (!userId || !progression.progressionEnabled()) return NOT_SIGNED_IN;
+  const p = await player();
+  if (!("userId" in p)) return p;
+  const { userId } = p;
   const r = await progression.claimAll(userId);
   refresh();
   return r.count ? { ok: true, message: `${r.count} récompense${r.count > 1 ? "s" : ""} · +${r.qp} QP` } : { ok: false, message: "Rien à récupérer pour l'instant." };
 }
 
 export async function rerollMissionAction(slot: number): Promise<ActionResult> {
-  const userId = await getUserId();
-  if (!userId || !progression.progressionEnabled()) return NOT_SIGNED_IN;
+  const p = await player();
+  if (!("userId" in p)) return p;
+  const { userId } = p;
   if (!Number.isInteger(slot) || slot < 0 || slot > 2) return { ok: false, message: "Mission inconnue." };
   const ok = await progression.rerollMission(userId, slot);
   refresh();
@@ -49,8 +62,9 @@ export async function rerollMissionAction(slot: number): Promise<ActionResult> {
 }
 
 export async function equipAction(kind: "frame" | "title", id: string | null): Promise<ActionResult> {
-  const userId = await getUserId();
-  if (!userId || !progression.progressionEnabled()) return NOT_SIGNED_IN;
+  const p = await player();
+  if (!("userId" in p)) return p;
+  const { userId } = p;
   if (kind !== "frame" && kind !== "title") return { ok: false, message: "Choix invalide." };
   if (id !== null && (typeof id !== "string" || id.length > 120)) return { ok: false, message: "Choix invalide." };
   const ok = await progression.equipCosmetic(userId, kind, id);

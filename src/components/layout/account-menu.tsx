@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use } from "react";
-import { LogIn, LogOut, Moon, Settings, Sun, User, UserPlus } from "lucide-react";
+import { LogIn, LogOut, Moon, Settings, Shield, Sun, User, UserPlus } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
@@ -45,6 +45,11 @@ export function AccountMenu({ account: accountPromise }: { account: Promise<Acco
         <DropdownMenuItem asChild>
           <Link href="/settings"><Settings /> Paramètres</Link>
         </DropdownMenuItem>
+        {account.staff && (
+          <DropdownMenuItem asChild>
+            <Link href="/admin"><Shield /> Administration</Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => setScheme(scheme === "dark" ? "light" : "dark")}>
           {scheme === "dark" ? <Sun /> : <Moon />}
           {scheme === "dark" ? "Mode clair" : "Mode sombre"}

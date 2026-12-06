@@ -48,6 +48,8 @@ Elo/MMR, rangs, XP globale et thématique en base, classements (périodes, zones
 
 ## Phase 7 — Social
 Amis, présence, chat global, notifications, signalements, modération.
+- ✅ Page d'administration (avancée) : statistiques, QP, pseudos, ban, sourdine, niveaux et paliers de thème, cadres, journal (en attente de la migration en base)
+- ⏳ Effet de la sourdine (avec le chat), signalements, visites de pages
 
 ## Phase 8 — Production
 Tests E2E et de charge, sécurité, accessibilité, documentation, déploiement.
