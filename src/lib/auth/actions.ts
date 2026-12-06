@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSessionClient, getAdminClient } from "@/lib/supabase/server";
-import { getAccount } from "./session";
+import { isOAuthProvider } from "./providers";
+import { enabledOAuthProviders, getAccount } from "./session";
 import {
   safeNextPath,
   validateCountry,
@@ -90,6 +91,30 @@ export async function signUp(_prev: FormState<"email" | "password">, fd: FormDat
     redirect("/onboarding");
   }
   return { message: `Un lien de confirmation a été envoyé à ${email}. Ouvre-le pour activer ton compte.`, values: { email } };
+}
+
+/**
+ * Starts a social sign-in. Supabase returns the provider's consent URL (PKCE:
+ * the code verifier is stored in a cookie), the provider sends the player back
+ * to Supabase, then to `/auth/callback`, which opens the session.
+ * Same e-mail as an existing account: Supabase links both to one user.
+ */
+export async function signInWithProvider(fd: FormData): Promise<void> {
+  const provider = str(fd, "provider");
+  const next = safeNextPath(str(fd, "next"), "/");
+  if (!isOAuthProvider(provider) || !enabledOAuthProviders().some((p) => p.id === provider)) {
+    redirect("/login?error=oauth");
+  }
+  const supabase = await createSessionClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) {
+    console.error("signInWithProvider", provider, error?.message);
+    redirect("/login?error=oauth");
+  }
+  redirect(data.url);
 }
 
 export async function signOut(): Promise<void> {

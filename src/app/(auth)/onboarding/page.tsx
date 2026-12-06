@@ -27,5 +27,5 @@ async function Onboarding({ searchParams }: { searchParams: PageProps<"/onboardi
   if (account.status === "guest") redirect("/login?next=/onboarding");
   if (account.status === "signed_in") redirect(next);
   if (account.status !== "needs_profile") redirect("/");
-  return <ProfileForm countries={countryOptions("fr")} next={next} />;
+  return <ProfileForm countries={countryOptions("fr")} next={next} suggestedUsername={account.suggestedUsername} />;
 }

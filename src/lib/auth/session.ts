@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { getPublicSupabaseEnv, isDatabaseEnabled } from "@/lib/supabase/config";
 import { createSessionClient, getAdminClient } from "@/lib/supabase/server";
+import { parseEnabledProviders, suggestUsername, type OAuthProviderInfo } from "./providers";
 import { isRole, type Role } from "./roles";
 
 /**
@@ -24,11 +25,16 @@ export interface Profile {
 export type Account =
   | { status: "unavailable" } // Supabase not configured: demo mode
   | { status: "guest" }
-  | { status: "needs_profile"; userId: string; email: string | null }
+  | { status: "needs_profile"; userId: string; email: string | null; suggestedUsername: string | null }
   | { status: "signed_in"; userId: string; email: string | null; profile: Profile; roles: Role[] };
 
 export function accountsEnabled(): boolean {
   return isDatabaseEnabled();
+}
+
+/** Social sign-in buttons to show: only providers configured in Supabase and listed in `AUTH_PROVIDERS`. */
+export function enabledOAuthProviders(): OAuthProviderInfo[] {
+  return accountsEnabled() ? parseEnabledProviders(process.env.AUTH_PROVIDERS) : [];
 }
 
 /** Verified id of the signed-in user, or null. Cheap: the JWT is checked locally when possible. */
@@ -58,7 +64,10 @@ export const getAccount = cache(async (): Promise<Account> => {
     db.from("user_roles").select("role").eq("user_id", userId),
   ]);
   if (profile.error) throw new Error(`profiles: ${profile.error.message}`);
-  if (!profile.data) return { status: "needs_profile", userId, email };
+  if (!profile.data) {
+    // Social sign-in: offer the provider's name as a starting point for the pseudo.
+    return { status: "needs_profile", userId, email, suggestedUsername: suggestUsername(claims.user_metadata) };
+  }
   const p = profile.data;
   return {
     status: "signed_in",
