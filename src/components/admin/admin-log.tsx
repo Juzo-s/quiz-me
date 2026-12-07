@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { formatDateTime } from "@/lib/admin/format";
+import { STATUS_LABEL } from "@/lib/admin/questions";
 import type { AdminLogEntry } from "@/lib/admin/service.server";
+import type { ContentStatus } from "@/lib/types";
 
 const LABEL: Record<string, string> = {
   rename: "Pseudo modifié",
@@ -13,6 +15,10 @@ const LABEL: Record<string, string> = {
   grant_mastery: "Palier donné",
   grant_frame: "Cadre donné",
   revoke_frame: "Cadre retiré",
+  question_create: "Question créée",
+  question_update: "Question modifiée",
+  question_status: "Statut de questions",
+  question_import: "Questions importées",
 };
 
 function describe(e: AdminLogEntry): string {
@@ -26,6 +32,10 @@ function describe(e: AdminLogEntry): string {
     case "revoke_frame": return String(d.frame);
     case "ban":
     case "mute": return d.reason ? String(d.reason) : "";
+    case "question_create":
+    case "question_update": return `${d.theme} · ${d.prompt ?? ""}`;
+    case "question_status": return `${d.count} → ${STATUS_LABEL[d.status as ContentStatus] ?? d.status}${d.theme ? ` · ${d.theme}` : ""}`;
+    case "question_import": return `${d.count} dans ${d.theme}${Number(d.rejected) ? ` · ${d.rejected} refusées` : ""}`;
     default: return "";
   }
 }

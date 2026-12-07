@@ -6,10 +6,16 @@ import type { AnswerResult, GameSummary as EngineSummary } from "./engine";
 
 /** Typed client for the game API. Holds no game logic: the server decides. */
 
+export type PlayMode = "solo" | "survival";
+
 export interface StartResponse {
   gameId: string;
   themeId: string;
+  mode: PlayMode;
+  /** Solo: questions in the game. Survival: questions available for the run. */
   questionCount: number;
+  /** Survival only. */
+  lives?: number;
   timeLimitSeconds: number;
   countdownSeconds: number;
 }
@@ -33,8 +39,8 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const gameApi = {
-  start: (themeSlug: string, recentlySeen: string[]) =>
-    call<StartResponse>("/api/games", { method: "POST", body: JSON.stringify({ mode: "solo", themeSlug, recentlySeen }) }),
+  start: (mode: PlayMode, themeSlug: string, recentlySeen: string[]) =>
+    call<StartResponse>("/api/games", { method: "POST", body: JSON.stringify({ mode, themeSlug, recentlySeen }) }),
   next: (gameId: string) =>
     call<{ question: PublicQuestion | null; finished: boolean }>(`/api/games/${gameId}/next`, { method: "POST" }),
   answer: (gameId: string, index: number, optionId: string | null) =>

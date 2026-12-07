@@ -24,6 +24,29 @@ export const GAME_CONFIG = {
       expert: 1,
     } satisfies Record<Difficulty, number>,
   },
+  /**
+   * Survival: questions keep coming, harder and harder, until the player has
+   * lost every life or the theme has no unseen question left.
+   */
+  survival: {
+    lives: 3,
+    timeLimitSeconds: 10,
+    countdownSeconds: 3,
+    readingDelayMs: 1500,
+    /**
+     * Difficulty curve: this many questions of each difficulty, in order. After
+     * the last stage the run continues with the remaining hard and expert
+     * questions, then the remaining easy and medium ones.
+     */
+    stages: [
+      { difficulty: "easy", count: 4 },
+      { difficulty: "medium", count: 6 },
+      { difficulty: "hard", count: 8 },
+      { difficulty: "expert", count: 12 },
+    ] satisfies ReadonlyArray<{ difficulty: Difficulty; count: number }>,
+    /** Longest possible run (also caps the stored queue). */
+    maxQuestions: 400,
+  },
   scoring: {
     basePoints: 500,
     maxSpeedBonus: 500,
@@ -44,3 +67,4 @@ export const GAME_CONFIG = {
 } as const;
 
 export type SoloConfig = typeof GAME_CONFIG.solo;
+export type SurvivalConfig = typeof GAME_CONFIG.survival;

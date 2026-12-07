@@ -11,11 +11,12 @@ export interface PlayerOverview {
     correct: number;
     answered: number;
     perfectGames: number;
+    survivalBest: number;
     averageResponseTime: number | null;
     themesPlayed: number;
   };
   themes: Array<{ themeId: string; games: number; bestScore: number; xp: number; correct: number; answered: number }>;
-  history: Array<{ matchId: string; themeId: string; score: number; correct: number; total: number; xp: number; finishedAt: string }>;
+  history: Array<{ matchId: string; themeId: string; mode: string; score: number; correct: number; total: number; xp: number; finishedAt: string }>;
 }
 
 export async function getPlayerOverview(userId: string): Promise<PlayerOverview> {
@@ -24,7 +25,7 @@ export async function getPlayerOverview(userId: string): Promise<PlayerOverview>
     db.from("user_statistics").select("*").eq("user_id", userId).maybeSingle(),
     db.from("user_theme_statistics").select("*").eq("user_id", userId).order("best_score", { ascending: false }),
     db.from("match_players")
-      .select("match_id, theme_id, score, correct_count, question_count, xp_earned, finished_at")
+      .select("match_id, theme_id, mode, score, correct_count, question_count, xp_earned, finished_at")
       .eq("user_id", userId)
       .order("finished_at", { ascending: false })
       .limit(20),
@@ -43,6 +44,7 @@ export async function getPlayerOverview(userId: string): Promise<PlayerOverview>
       correct: s?.correct_answers ?? 0,
       answered: s?.answered_questions ?? 0,
       perfectGames: s?.perfect_games ?? 0,
+      survivalBest: s?.survival_best ?? 0,
       averageResponseTime: times.length ? times.reduce((a, b) => a + b, 0) / times.length : null,
       themesPlayed: themes.data?.length ?? 0,
     },
@@ -57,6 +59,7 @@ export async function getPlayerOverview(userId: string): Promise<PlayerOverview>
     history: (history.data ?? []).map((h) => ({
       matchId: h.match_id,
       themeId: h.theme_id,
+      mode: h.mode,
       score: h.score,
       correct: h.correct_count,
       total: h.question_count,
@@ -70,7 +73,8 @@ export async function getPlayerOverview(userId: string): Promise<PlayerOverview>
 export async function getPlayerThemeStats(userId: string, themeId: string) {
   const { data, error } = await getAdminClient()
     .from("user_theme_statistics")
-    .select("games_played, best_score, xp, correct_answers, answered_questions")
+    // "*" so the page still works before the phase 3 migration adds the survival columns.
+    .select("*")
     .eq("user_id", userId)
     .eq("theme_id", themeId)
     .maybeSingle();
@@ -81,5 +85,57 @@ export async function getPlayerThemeStats(userId: string, themeId: string) {
     xp: Number(data?.xp ?? 0),
     correct: data?.correct_answers ?? 0,
     answered: data?.answered_questions ?? 0,
+    survivalBest: data?.survival_best ?? 0,
+  };
+}
+
+export const HISTORY_PAGE_SIZE = 25;
+
+export interface HistoryPage {
+  rows: Array<{
+    matchId: string;
+    themeId: string;
+    mode: string;
+    score: number;
+    correct: number;
+    total: number;
+    xp: number;
+    averageResponseTime: number | null;
+    finishedAt: string;
+  }>;
+  total: number;
+  page: number;
+  pageCount: number;
+}
+
+/** Finished games of one account, newest first, as recorded by the server. */
+export async function getMatchHistory(userId: string, opts: { page: number; mode: "solo" | "survival" | null }): Promise<HistoryPage> {
+  const page = Math.max(1, Math.floor(opts.page));
+  const from = (page - 1) * HISTORY_PAGE_SIZE;
+  let query = getAdminClient()
+    .from("match_players")
+    .select("match_id, theme_id, mode, score, correct_count, question_count, xp_earned, average_response_time, finished_at", { count: "exact" })
+    .eq("user_id", userId)
+    .order("finished_at", { ascending: false })
+    .range(from, from + HISTORY_PAGE_SIZE - 1);
+  if (opts.mode) query = query.eq("mode", opts.mode);
+  const { data, error, count } = await query;
+  if (error) throw new Error(`match_players: ${error.message}`);
+  const total = count ?? 0;
+  return {
+    rows: (data ?? []).map((h) => ({
+      matchId: h.match_id,
+      themeId: h.theme_id,
+      mode: h.mode,
+      score: h.score,
+      correct: h.correct_count,
+      total: h.question_count,
+      xp: h.xp_earned,
+      averageResponseTime: h.average_response_time === null ? null : Number(h.average_response_time),
+      finishedAt: h.finished_at,
+    })),
+    total,
+    page,
+    pageCount: Math.max(1, Math.ceil(total / HISTORY_PAGE_SIZE)),
   };
 }

@@ -36,6 +36,21 @@ Score, bonnes réponses, temps moyen, XP gagnée, « Rejouer » et « Retour au 
 `20 (partie terminée) + 10 × bonnes réponses + 40 si partie parfaite`.
 Niveau : passer du niveau n à n+1 coûte `100 × n^1.35` XP. Même formule pour le niveau global et par thème.
 
+## Survie (implémenté)
+
+- 3 vies. Une mauvaise réponse ou un temps écoulé coûte une vie ; la partie s'arrête à 0 vie.
+- Même lecture (1,5 s), même chronomètre (10 s) et même score par question que le solo.
+- Ordre : 4 faciles, 6 moyennes, 8 difficiles, 12 expertes (`GAME_CONFIG.survival.stages`), puis le reste des difficiles et expertes, puis le reste des faciles et moyennes. Une difficulté qui manque est sautée.
+- Chaque question au plus une fois ; les questions vues récemment passent après les autres de même difficulté.
+- Si le thème n'a plus de question, la partie se termine proprement (« Tu as répondu à toutes les questions du thème »).
+- Record : le plus de bonnes réponses sur une partie (à égalité, le meilleur score). Il ne compte pas dans le meilleur score solo.
+- XP : `min(400, 20 + 10 × bonnes réponses)`.
+- La file de questions (ids seulement) est tirée au lancement ; chaque question est chargée quand elle est servie.
+
+## Limites de requêtes
+
+Dans `src/lib/security/config.ts` : lancement de partie 20/min, actions de jeu 240/min, écritures du back-office 120/min, imports 10 par 10 min. Par compte, ou par adresse IP pour un invité.
+
 ## Rangs (prévu phase 4–5)
 
 Elo, MMR de départ 1000, K = 32. Seuls les duels classés modifient le MMR.

@@ -38,7 +38,9 @@ export interface ProfileViewProps {
   level: LevelProgress;
   stats: [string, string][];
   records: Array<{ theme: ThemeRef; games: number; bestScore: number }>;
-  history: Array<{ id: string; theme?: ThemeRef; correct: number; total: number; score: number; playedAt: string }>;
+  history: Array<{ id: string; theme?: ThemeRef; mode?: string; correct: number; total: number; score: number; playedAt: string }>;
+  /** Link to the full history (accounts only). */
+  historyHref?: string;
   favorites: ThemeRef[];
   /** Replaces the favourites list (e.g. a client component reading device storage). */
   favoritesSlot?: React.ReactNode;
@@ -46,7 +48,7 @@ export interface ProfileViewProps {
   footer: React.ReactNode;
 }
 
-export function ProfileView({ name, avatarHue, avatarSrc, photoSlot, frameSrc, title, cosmeticsSlot, badge, subtitle, level, stats, records, history, favorites, favoritesSlot, footer }: ProfileViewProps) {
+export function ProfileView({ name, avatarHue, avatarSrc, photoSlot, frameSrc, title, cosmeticsSlot, badge, subtitle, level, stats, records, history, historyHref, favorites, favoritesSlot, footer }: ProfileViewProps) {
   return (
     <div className="space-y-6">
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -131,7 +133,12 @@ export function ProfileView({ name, avatarHue, avatarSrc, photoSlot, frameSrc, t
         </section>
 
         <section aria-labelledby="history" className="space-y-3">
-          <h2 id="history" className="text-base font-semibold">Dernières parties</h2>
+          <div className="flex items-center justify-between">
+            <h2 id="history" className="text-base font-semibold">Dernières parties</h2>
+            {historyHref && history.length > 0 && (
+              <Link href={historyHref} className="text-[13px] text-muted hover:text-fg">Tout l&apos;historique</Link>
+            )}
+          </div>
           {history.length ? (
             <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
               {history.slice(0, 8).map((h) => {
@@ -140,7 +147,7 @@ export function ProfileView({ name, avatarHue, avatarSrc, photoSlot, frameSrc, t
                   <li key={h.id} className="flex items-center gap-3 px-3 py-2.5">
                     <Gamepad2 className="size-4 text-subtle" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm">{t?.name ?? "Thème retiré"} · Solo</p>
+                      <p className="truncate text-sm">{t?.name ?? "Thème retiré"} · {h.mode === "survival" ? "Survie" : "Solo"}</p>
                       <p className="text-xs text-muted">
                         {h.correct}/{h.total} bonnes réponses · {formatRelativeDate(h.playedAt)}
                       </p>

@@ -27,8 +27,15 @@ Légende : ✅ fait et testé · 🟡 partiel · ⏳ à faire
 - 🟡 Modification du profil : photo de profil ✅ (après la migration `20261206120000_profile_avatars.sql`) ; pays avec délai et bio à faire
 - ⏳ Nettoyage planifié des parties expirées (`purge_expired_matches()` existe, pas encore programmé)
 
-## Phase 3 — Gameplay cœur
-Mode survie, historique serveur, anti-répétition par joueur, back-office des questions (CRUD, import CSV/JSON, validation), rate limiting.
+## Phase 3 — Gameplay cœur (en attente de la migration `20261207120000_phase3_core.sql`)
+- ✅ Mode survie : 3 vies, difficulté croissante, sans doublon, fin propre si la banque est épuisée, record par thème et global
+- ⏳ Classement dédié de la survie (avec les classements, phase 5)
+- ✅ Historique serveur : page `/profile/history` (filtre par mode, pagination)
+- ✅ Anti-répétition par joueur (solo et survie, historique serveur ; indice du navigateur pour les invités)
+- ✅ Back-office des questions : liste, recherche, création, modification (versionnée), publication, désactivation
+- ✅ Import CSV / JSON avec validation et détection des doublons
+- ⏳ Back-office des thèmes et catégories (création d'un thème sans code)
+- ✅ Rate limiting : lancement de partie et back-office (compté en base), actions de jeu (mémoire du serveur)
 
 ## Phase 4 — Multijoueur
 Serveur Socket.IO, matchmaking par MMR, duels classés et amicaux, invitations, reconnexion, abandons.

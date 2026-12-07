@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.0 — 2026-12-07 — Phase 3 : gameplay cœur
+### Ajouté
+- **Mode Survie** (`/play/<thème>/survival`, bouton « Jouer » sur la page du thème) : 3 vies, une erreur ou un temps écoulé coûte une vie ; difficulté croissante (4 faciles, 6 moyennes, 8 difficiles, 12 expertes, puis le reste du thème) ; jamais deux fois la même question ; fin propre quand le thème n'a plus de question. Questions jamais vues en premier.
+- Record de survie (bonnes réponses sur une partie) sur le profil et dans « Ma progression » du thème. XP : 20 + 10 par bonne réponse, plafonnée à 400.
+- **Historique** `/profile/history` : toutes les parties enregistrées sur le compte, filtre Solo / Survie, pagination. Lien « Tout l'historique » depuis le profil.
+- **Back-office des questions** `/admin/questions` (gestionnaire de contenu, admin, super admin) : liste par thème avec recherche et filtres, création et modification (thème, difficulté, statut, 4 réponses, source, explication, sous-catégorie), publier, désactiver, réactiver, « Publier les brouillons ».
+- **Import CSV / JSON** `/admin/questions/import` : modèles téléchargeables, vérification avant import, lignes invalides et doublons refusés avec la raison, 500 questions maximum par import, import en brouillon ou publié.
+- **Rate limiting** : lancement de partie 20/min, actions de jeu 240/min, écritures du back-office 120/min, imports 10 par 10 min (par compte, ou par adresse IP en invité). Réponse 429 avec `Retry-After`.
+- Migration `20261207120000_phase3_core.sql` : mode `survival` dans `matches`, colonnes `survival_*` dans les statistiques, `record_solo_result` gère la survie, table `rate_limits` et fonction `rate_limit_hit`, fonction `admin_save_questions` (création et modification atomiques, version incrémentée si le contenu change).
+### Modifié
+- Le meilleur score et les parties parfaites ne comptent que le solo ; la survie a son propre record.
+- Les gestionnaires de contenu ouvrent l'administration (onglet Questions seulement) ; l'onglet Joueurs reste aux modérateurs et admins.
+- « Victoires / défaites » et « Victoires en duel » (toujours vides) remplacés par le record de survie.
+### Sécurité
+- La survie suit les mêmes règles que le solo : chronomètre serveur, bonne réponse révélée seulement après la réponse, une seule réponse par question. Les questions sont chargées une par une ; la bonne réponse reste en base.
+- Les questions ne sont jamais supprimées : « Désactiver » les retire des parties et garde l'historique.
+
 ## 0.6.0 — 2026-12-06 — Page d'administration
 ### Ajouté
 - Page `/admin` (lien « Administration » dans le menu du compte, visible seulement par l'équipe) : statistiques du site (comptes, joueurs actifs, parties par jour sur 14 jours, thèmes les plus joués, QP en circulation, sanctions) et journal des actions.

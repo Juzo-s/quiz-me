@@ -84,6 +84,8 @@ export interface PublicQuestion {
   difficulty: Difficulty;
   imageUrl?: string;
   options: QuestionOption[];
+  /** Survival: lives left when the question is served. */
+  lives?: number;
 }
 
 export interface DemoPlayer {

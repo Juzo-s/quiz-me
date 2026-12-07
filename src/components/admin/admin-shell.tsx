@@ -1,13 +1,15 @@
 import Link from "next/link";
-import { BarChart3, Shield, Users } from "lucide-react";
+import { BarChart3, ListChecks, Shield, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { mayDo, type AdminAction } from "@/lib/admin/permissions";
 import { ROLE_LABEL, topRole, type Role } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/admin", label: "Statistiques", icon: BarChart3 },
-  { href: "/admin/players", label: "Joueurs", icon: Users },
-] as const;
+  { href: "/admin", label: "Statistiques", icon: BarChart3, needs: "view_stats" },
+  { href: "/admin/players", label: "Joueurs", icon: Users, needs: "view_players" },
+  { href: "/admin/questions", label: "Questions", icon: ListChecks, needs: "manage_questions" },
+] as const satisfies ReadonlyArray<{ href: string; label: string; icon: unknown; needs: AdminAction }>;
 
 export function AdminHeader({ active, roles }: { active: (typeof TABS)[number]["href"]; roles: readonly Role[] }) {
   return (
@@ -20,7 +22,7 @@ export function AdminHeader({ active, roles }: { active: (typeof TABS)[number]["
         <Badge variant="primary">{ROLE_LABEL[topRole(roles)]}</Badge>
       </div>
       <nav className="flex gap-1 border-b border-border" aria-label="Sections d'administration">
-        {TABS.map((t) => (
+        {TABS.filter((t) => mayDo(roles, t.needs)).map((t) => (
           <Link
             key={t.href}
             href={t.href}

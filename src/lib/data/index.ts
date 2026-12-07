@@ -133,6 +133,16 @@ export async function getQuestionBank(themeId: string): Promise<Question[]> {
   return loadQuestionBank(themeId);
 }
 
+/** Server only: published questions of a theme by id (contains correct answers). */
+export async function getQuestionsByIds(themeId: string, ids: string[]): Promise<Question[]> {
+  if (!isDatabaseEnabled()) {
+    const wanted = new Set(ids);
+    return DEMO_QUESTIONS.filter((q) => q.themeId === themeId && q.status === "published" && wanted.has(q.id));
+  }
+  const { loadQuestionsByIds } = await import("./questions.server");
+  return loadQuestionsByIds(themeId, ids);
+}
+
 /** Fictional players for layout previews. Always labelled as such in the UI. */
 export function listDemoPlayers() {
   return DEMO_PLAYERS;

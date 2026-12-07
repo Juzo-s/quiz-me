@@ -13,6 +13,8 @@ export const XP_CONFIG = {
   /** XP needed for level n → n+1 is base * n^exponent. */
   levelBase: 100,
   levelExponent: 1.35,
+  /** Survival: same base and per-answer XP, capped per run. */
+  survivalMaxXp: 400,
 } as const;
 
 export function xpForGame(correctAnswers: number, totalQuestions: number): number {
@@ -22,6 +24,11 @@ export function xpForGame(correctAnswers: number, totalQuestions: number): numbe
     correctAnswers * XP_CONFIG.perCorrectXp +
     (perfect ? XP_CONFIG.perfectBonusXp : 0)
   );
+}
+
+/** XP for a survival run: no perfect bonus, capped so a long run can't farm a whole level. */
+export function xpForSurvival(correctAnswers: number): number {
+  return Math.min(XP_CONFIG.survivalMaxXp, XP_CONFIG.completionXp + correctAnswers * XP_CONFIG.perCorrectXp);
 }
 
 /** XP needed to go from `level` to `level + 1`. */

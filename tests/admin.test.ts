@@ -9,7 +9,14 @@ const player = (id: string) => ({ id, roles: ["player"] as const });
 describe("admin permissions", () => {
   it("only staff open the panel", () => {
     expect(isStaff(["player"])).toBe(false);
-    expect(isStaff(["player", "content_manager"])).toBe(false);
+    // Content managers open the panel for the question back-office only.
+    expect(isStaff(["player", "content_manager"])).toBe(true);
+    expect(mayDo(["content_manager"], "manage_questions")).toBe(true);
+    expect(mayDo(["content_manager"], "view_players")).toBe(false);
+    expect(mayDo(["content_manager"], "ban")).toBe(false);
+    expect(mayDo(["moderator"], "manage_questions")).toBe(false);
+    expect(mayDo(["moderator"], "view_players")).toBe(true);
+    expect(mayDo(["admin"], "manage_questions")).toBe(true);
     expect(isStaff(["player", "moderator"])).toBe(true);
     expect(isStaff(["player", "admin"])).toBe(true);
   });

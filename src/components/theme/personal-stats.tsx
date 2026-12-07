@@ -13,6 +13,7 @@ export interface ThemeStatsData {
   xp: number;
   correct: number;
   answered: number;
+  survivalBest: number;
 }
 
 /** Theme progression: from the account when signed in (`accountStats`), else from this device. */
@@ -27,7 +28,7 @@ export function PersonalThemeStats({ themeId, accountStats }: { themeId: string;
     ["Parties jouées", formatNumber(s.games)],
     ["Record personnel", s.games ? formatNumber(s.bestScore) : "—"],
     ["Précision", s.answered ? `${Math.round((s.correct / s.answered) * 100)} %` : "—"],
-    ["Victoires en duel", "—"],
+    ["Record survie", s.survivalBest ? `${formatNumber(s.survivalBest)} bonnes réponses` : "—"],
   ];
 
   return (

@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Clock, Coins, Flame, Gift, Keyboard, RotateCcw, Target, Trophy, Volume2, VolumeX, WifiOff, X, Zap } from "lucide-react";
+import { ArrowRight, Check, Clock, Coins, Flame, Gift, Heart, Keyboard, RotateCcw, Target, TrendingUp, Trophy, Volume2, VolumeX, WifiOff, X, Zap } from "lucide-react";
 import { ThemeCover } from "@/components/quiz/theme-cover";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { ApiError, gameApi, type AnswerResult, type GameSummary, type StartResponse } from "@/lib/game/client";
+import { ApiError, gameApi, type AnswerResult, type GameSummary, type PlayMode, type StartResponse } from "@/lib/game/client";
 import { playerActions, recentlySeenQuestions, useLocalPlayer } from "@/lib/player/local-store";
 import { sfx, useSoundEnabled } from "@/lib/sound";
 import type { PublicQuestion, ThemeVisual } from "@/lib/types";
@@ -39,7 +39,18 @@ type RetryAction =
 
 const REVEAL_MS = 1800;
 
-export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questionCount: number; timeLimitSeconds: number; readingDelayMs: number } }) {
+export interface GameConfigInfo {
+  questionCount: number;
+  timeLimitSeconds: number;
+  readingDelayMs: number;
+  /** Survival only. */
+  lives?: number;
+}
+
+const MODE_LABEL: Record<PlayMode, string> = { solo: "Solo", survival: "Survie" };
+
+/** Solo game and survival run: same screens, the server decides when the game ends. */
+export function SoloGame({ theme, config, mode = "solo" }: { theme: ThemeInfo; config: GameConfigInfo; mode?: PlayMode }) {
   const player = useLocalPlayer();
   const [phase, setPhase] = useState<Phase>({ kind: "intro" });
   const [game, setGame] = useState<StartResponse | null>(null);
@@ -57,7 +68,9 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
           ? "Cette partie a expiré. Lance une nouvelle partie."
           : err instanceof ApiError && err.code === "banned"
             ? "Ce compte est suspendu : tu ne peux pas lancer de partie."
-            : "Une erreur est survenue côté serveur.";
+            : err instanceof ApiError && err.code === "rate_limited"
+              ? "Trop de requêtes d'un coup. Attends une minute puis réessaie."
+              : "Une erreur est survenue côté serveur.";
     setPhase({ kind: "error", message, retry });
   }, []);
 
@@ -69,7 +82,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
           gameId: summary.gameId,
           themeId: summary.themeId,
           themeSlug: theme.slug,
-          mode: "solo",
+          mode,
           score: summary.totalScore,
           correct: summary.correctCount,
           total: summary.questionCount,
@@ -84,7 +97,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
         fail(err, { type: "finish", g });
       }
     },
-    [fail, theme.slug],
+    [fail, mode, theme.slug],
   );
 
   const nextQuestion = useCallback(
@@ -110,7 +123,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
     setResults([]);
     advancedFrom.current = null;
     try {
-      const g = await gameApi.start(theme.slug, recentlySeenQuestions(player, theme.id));
+      const g = await gameApi.start(mode, theme.slug, recentlySeenQuestions(player, theme.id, mode === "survival" ? 6 : 2));
       setGame(g);
       for (let i = g.countdownSeconds; i > 0; i--) {
         setPhase({ kind: "countdown", value: i });
@@ -124,7 +137,7 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
     } finally {
       busy.current = false;
     }
-  }, [fail, nextQuestion, player, theme.id, theme.slug]);
+  }, [fail, mode, nextQuestion, player, theme.id, theme.slug]);
 
   const submit = useCallback(
     async (g: StartResponse, q: PublicQuestion, optionId: string | null) => {
@@ -212,18 +225,25 @@ export function SoloGame({ theme, config }: { theme: ThemeInfo; config: { questi
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, answer, start, advance, toggleSound]);
 
-  const total = game?.questionCount ?? config.questionCount;
+  const survival = mode === "survival";
+  const total = survival ? null : (game?.questionCount ?? config.questionCount);
+  const maxLives = game?.lives ?? config.lives ?? 0;
+  const lives =
+    phase.kind === "reveal" ? (phase.result.lives ?? maxLives) : phase.kind === "question" ? (phase.q.lives ?? maxLives) : maxLives;
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-4 pb-8 pt-4 md:pt-6">
-      <TopBar theme={theme} phase={phase} score={score} soundOn={soundOn} onToggleSound={toggleSound} />
+      <TopBar theme={theme} mode={mode} phase={phase} score={score} soundOn={soundOn} onToggleSound={toggleSound} />
 
-      {(phase.kind === "question" || phase.kind === "reveal") && (
-        <Segments total={total} current={phase.q.index} results={results} />
-      )}
+      {(phase.kind === "question" || phase.kind === "reveal") &&
+        (total === null ? (
+          <Lives lives={lives} max={maxLives} />
+        ) : (
+          <Segments total={total} current={phase.q.index} results={results} />
+        ))}
 
       <div className="flex flex-1 flex-col justify-center py-6">
-        {phase.kind === "intro" && <Intro theme={theme} config={config} onStart={start} />}
+        {phase.kind === "intro" && <Intro theme={theme} mode={mode} config={config} onStart={start} />}
         {phase.kind === "starting" && <Center><p className="text-sm text-muted">Préparation de la partie…</p></Center>}
         {phase.kind === "countdown" && (
           <Center>
@@ -269,8 +289,8 @@ function Center({ children }: { children: React.ReactNode }) {
 }
 
 function TopBar({
-  theme, phase, score, soundOn, onToggleSound,
-}: { theme: ThemeInfo; phase: Phase; score: number; soundOn: boolean; onToggleSound: () => void }) {
+  theme, mode, phase, score, soundOn, onToggleSound,
+}: { theme: ThemeInfo; mode: PlayMode; phase: Phase; score: number; soundOn: boolean; onToggleSound: () => void }) {
   const playing = phase.kind === "question" || phase.kind === "reveal" || phase.kind === "countdown";
   return (
     <div className="flex items-center gap-3">
@@ -284,7 +304,7 @@ function TopBar({
       <ThemeCover visual={theme.visual} name={theme.name} size="tile" className="size-8 rounded-md" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{theme.name}</p>
-        <p className="text-xs text-muted">Solo</p>
+        <p className="text-xs text-muted">{MODE_LABEL[mode]}</p>
       </div>
       <button
         type="button"
@@ -325,14 +345,37 @@ function Segments({ total, current, results }: { total: number; current: number;
   );
 }
 
-function Intro({ theme, config, onStart }: { theme: ThemeInfo; config: { questionCount: number; timeLimitSeconds: number; readingDelayMs: number }; onStart: () => void }) {
+/** Survival: one heart per life. */
+function Lives({ lives, max }: { lives: number; max: number }) {
+  return (
+    <div className="mt-4 flex items-center gap-1.5" role="img" aria-label={`${lives} vie${lives > 1 ? "s" : ""} sur ${max}`}>
+      {Array.from({ length: max }, (_, i) => (
+        <Heart
+          key={i}
+          className={cn("size-4 transition-colors", i < lives ? "fill-error text-error" : "text-subtle")}
+          aria-hidden
+        />
+      ))}
+    </div>
+  );
+}
+
+function Intro({ theme, mode, config, onStart }: { theme: ThemeInfo; mode: PlayMode; config: GameConfigInfo; onStart: () => void }) {
+  const survival = mode === "survival";
   return (
     <div className="mx-auto w-full max-w-md animate-fade-in">
       <ThemeCover visual={theme.visual} name={theme.name} className="aspect-[16/9] w-full rounded-xl border border-border" />
       <h1 className="mt-5 text-2xl font-semibold tracking-tight">{theme.name}</h1>
-      <p className="mt-1 text-sm text-muted">Partie solo classique</p>
+      <p className="mt-1 text-sm text-muted">{survival ? "Mode survie" : "Partie solo classique"}</p>
       <ul className="mt-5 space-y-2.5 text-sm">
-        <li className="flex items-center gap-3"><Target className="size-4 text-primary" /> {config.questionCount} questions, de facile à expert</li>
+        {survival ? (
+          <>
+            <li className="flex items-center gap-3"><Heart className="size-4 text-primary" /> {config.lives} vies : une erreur ou un temps écoulé en coûte une</li>
+            <li className="flex items-center gap-3"><TrendingUp className="size-4 text-primary" /> Des questions de plus en plus difficiles, jamais deux fois la même</li>
+          </>
+        ) : (
+          <li className="flex items-center gap-3"><Target className="size-4 text-primary" /> {config.questionCount} questions, de facile à expert</li>
+        )}
         <li className="flex items-center gap-3">
           <Clock className="size-4 text-primary" />
           {(config.readingDelayMs / 1000).toLocaleString("fr-FR")} s pour lire, puis {config.timeLimitSeconds} s pour répondre, une seule réponse
@@ -356,7 +399,7 @@ function QuestionView({
   q, total, timeLimit, readingDelayMs, pending, result, onAnswer, onNext,
 }: {
   q: PublicQuestion;
-  total: number;
+  total: number | null;
   timeLimit: number;
   readingDelayMs: number;
   pending: string | null;
@@ -379,7 +422,7 @@ function QuestionView({
     <div className="animate-fade-in">
       <div className="flex items-center justify-between text-xs text-muted">
         <span>
-          Question <span className="font-semibold text-fg">{q.index + 1}</span> / {total}
+          Question <span className="font-semibold text-fg">{q.index + 1}</span>{total !== null && <> / {total}</>}
         </span>
         <Badge variant={q.difficulty === "expert" ? "legendary" : "neutral"}>{DIFFICULTY_LABEL[q.difficulty]}</Badge>
       </div>
@@ -501,6 +544,7 @@ function Timer({
 }
 
 function Results({ theme, summary, onReplay }: { theme: ThemeInfo; summary: GameSummary; onReplay: () => void }) {
+  if (summary.mode === "survival") return <SurvivalResults theme={theme} summary={summary} onReplay={onReplay} />;
   const ratio = summary.correctCount / summary.questionCount;
   const verdict = summary.perfect ? "Partie parfaite" : ratio >= 0.75 ? "Excellent" : ratio >= 0.5 ? "Bien joué" : "Continue à t'entraîner";
   return (
@@ -518,6 +562,54 @@ function Results({ theme, summary, onReplay }: { theme: ThemeInfo; summary: Game
         <div className="bg-surface px-3 py-3">
           <dt className="text-xs text-muted">Bonnes réponses</dt>
           <dd className="text-lg font-semibold tabular-nums">{summary.correctCount}/{summary.questionCount}</dd>
+        </div>
+        <div className="bg-surface px-3 py-3">
+          <dt className="text-xs text-muted">Temps moyen</dt>
+          <dd className="text-lg font-semibold tabular-nums">
+            {summary.averageResponseTime === null ? "—" : `${summary.averageResponseTime.toFixed(1).replace(".", ",")} s`}
+          </dd>
+        </div>
+        <div className="bg-surface px-3 py-3">
+          <dt className="text-xs text-muted">XP gagnée</dt>
+          <dd className="text-lg font-semibold tabular-nums text-primary">+{summary.xpEarned}</dd>
+        </div>
+      </dl>
+
+      {summary.progress && summary.progress.length > 0 && <ProgressRecap events={summary.progress} />}
+
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+        <Button size="lg" className="flex-1" onClick={onReplay}><RotateCcw /> Rejouer</Button>
+        <Button size="lg" variant="secondary" className="flex-1" asChild>
+          <Link href={`/quiz/${theme.slug}`}>Retour au thème</Link>
+        </Button>
+      </div>
+
+      <p className="mt-4 text-center text-xs text-subtle">
+        {summary.saved ? "Partie enregistrée sur ton compte." : "Partie enregistrée sur cet appareil."}
+      </p>
+    </div>
+  );
+}
+
+function SurvivalResults({ theme, summary, onReplay }: { theme: ThemeInfo; summary: GameSummary; onReplay: () => void }) {
+  const exhausted = summary.survival?.exhausted ?? false;
+  return (
+    <div className="animate-fade-in">
+      <div className="text-center">
+        <div className={cn("mx-auto flex size-12 items-center justify-center rounded-full", exhausted ? "bg-legendary-soft text-legendary" : "bg-primary-soft text-primary")}>
+          {exhausted ? <Trophy className="size-6" /> : <Heart className="size-6" />}
+        </div>
+        <p className="mt-3 text-sm text-muted">{exhausted ? "Tu as répondu à toutes les questions du thème" : "Plus de vies"}</p>
+        <p className="mt-1 text-5xl font-semibold tabular-nums tracking-tight">{summary.correctCount}</p>
+        <p className="mt-1 text-xs text-subtle">
+          bonne{summary.correctCount > 1 ? "s" : ""} réponse{summary.correctCount > 1 ? "s" : ""} sur {summary.questionCount} question{summary.questionCount > 1 ? "s" : ""}
+        </p>
+      </div>
+
+      <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border text-center">
+        <div className="bg-surface px-3 py-3">
+          <dt className="text-xs text-muted">Score</dt>
+          <dd className="text-lg font-semibold tabular-nums">{formatNumber(summary.totalScore)}</dd>
         </div>
         <div className="bg-surface px-3 py-3">
           <dt className="text-xs text-muted">Temps moyen</dt>
