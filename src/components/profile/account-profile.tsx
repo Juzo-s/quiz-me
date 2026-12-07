@@ -64,14 +64,15 @@ export function AccountProfile({
         ["Parties parfaites", formatNumber(s.perfectGames)],
         ["Meilleur score", s.games ? formatNumber(s.bestScore) : "—"],
         ["Thèmes joués", formatNumber(s.themesPlayed)],
-        ["Victoires / défaites", "—"],
+        ["Record survie", s.survivalBest ? formatNumber(s.survivalBest) : "—"],
       ]}
       records={overview.themes
         .filter((t) => byId.has(t.themeId))
         .map((t) => ({ theme: byId.get(t.themeId)!, games: t.games, bestScore: t.bestScore }))}
       history={overview.history.map((h) => ({
-        id: h.matchId, theme: byId.get(h.themeId), correct: h.correct, total: h.total, score: h.score, playedAt: h.finishedAt,
+        id: h.matchId, theme: byId.get(h.themeId), mode: h.mode, correct: h.correct, total: h.total, score: h.score, playedAt: h.finishedAt,
       }))}
+      historyHref="/profile/history"
       favorites={[]}
       favoritesSlot={<FavoritesFromDevice themes={themes} />}
       footer={

@@ -34,11 +34,11 @@ export function GuestProfile({ themes, accountsEnabled }: { themes: ThemeRef[]; 
         ["Parties parfaites", formatNumber(g.perfectGames)],
         ["Meilleur score", g.games ? formatNumber(g.bestScore) : "—"],
         ["Thèmes joués", formatNumber(g.themesPlayed)],
-        ["Victoires / défaites", "—"],
+        ["Record survie", g.survivalBest ? formatNumber(g.survivalBest) : "—"],
       ]}
       records={records}
       history={state.history.map((h) => ({
-        id: h.gameId, theme: byId.get(h.themeId), correct: h.correct, total: h.total, score: h.score, playedAt: h.playedAt,
+        id: h.gameId, theme: byId.get(h.themeId), mode: h.mode, correct: h.correct, total: h.total, score: h.score, playedAt: h.playedAt,
       }))}
       favorites={favorites}
       footer={

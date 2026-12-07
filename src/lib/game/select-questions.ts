@@ -63,3 +63,36 @@ function neighbours(d: Difficulty): Difficulty[] {
     .sort((a, b) => a.dist - b.dist || a.j - b.j)
     .map((e) => e.x);
 }
+
+export interface SurvivalQueueOptions {
+  stages: ReadonlyArray<{ difficulty: Difficulty; count: number }>;
+  /** Questions the player saw recently: they come after the fresh ones of the same difficulty. */
+  recentlySeen?: ReadonlySet<string>;
+  maxQuestions: number;
+  rng?: Rng;
+}
+
+/**
+ * Orders a theme's published questions for a survival run: each question at
+ * most once, difficulty rising along `stages`, then the remaining hard and
+ * expert questions, then the remaining easy and medium ones. Returns ids only
+ * (the run stores the queue, not the answers).
+ */
+export function buildSurvivalQueue(bank: readonly Question[], opts: SurvivalQueueOptions): string[] {
+  const rng = opts.rng ?? Math.random;
+  const seen = opts.recentlySeen ?? new Set<string>();
+  const published = bank.filter((q) => q.status === "published");
+  const freshFirst = (qs: Question[]) => [
+    ...shuffle(qs.filter((q) => !seen.has(q.id)), rng),
+    ...shuffle(qs.filter((q) => seen.has(q.id)), rng),
+  ];
+  const pools = new Map<Difficulty, Question[]>(
+    DIFFICULTIES.map((d) => [d, freshFirst(published.filter((q) => q.difficulty === d))]),
+  );
+
+  const out: Question[] = [];
+  for (const stage of opts.stages) out.push(...pools.get(stage.difficulty)!.splice(0, stage.count));
+  const rest = (ds: Difficulty[]) => freshFirst(ds.flatMap((d) => pools.get(d)!));
+  out.push(...rest(["hard", "expert"]), ...rest(["easy", "medium"]));
+  return out.slice(0, opts.maxQuestions).map((q) => q.id);
+}

@@ -15,7 +15,8 @@ export interface GameRecord {
   gameId: string;
   themeId: string;
   themeSlug: string;
-  mode: "solo";
+  /** Older records have no survival runs; a missing mode means solo. */
+  mode: "solo" | "survival";
   score: number;
   correct: number;
   total: number;
@@ -114,17 +115,22 @@ export interface ThemeStats {
   games: number;
   xp: number;
   bestScore: number;
+  /** Most correct answers in one survival run. */
+  survivalBest: number;
   correct: number;
   answered: number;
   lastPlayedAt: string | null;
 }
+
+const isSurvival = (g: GameRecord) => g.mode === "survival";
 
 export function themeStats(state: LocalPlayerState, themeId: string): ThemeStats {
   const games = state.history.filter((g) => g.themeId === themeId);
   return {
     games: games.length,
     xp: games.reduce((t, g) => t + g.xp, 0),
-    bestScore: games.reduce((m, g) => Math.max(m, g.score), 0),
+    bestScore: games.filter((g) => !isSurvival(g)).reduce((m, g) => Math.max(m, g.score), 0),
+    survivalBest: games.filter(isSurvival).reduce((m, g) => Math.max(m, g.correct), 0),
     correct: games.reduce((t, g) => t + g.correct, 0),
     answered: games.reduce((t, g) => t + g.total, 0),
     lastPlayedAt: games[0]?.playedAt ?? null,
@@ -151,8 +157,9 @@ export function globalStats(state: LocalPlayerState) {
     averageResponseTime: timed.length
       ? timed.reduce((t, g) => t + g.averageResponseTime!, 0) / timed.length
       : null,
-    perfectGames: h.filter((g) => g.total > 0 && g.correct === g.total).length,
-    bestScore: h.reduce((m, g) => Math.max(m, g.score), 0),
+    perfectGames: h.filter((g) => !isSurvival(g) && g.total > 0 && g.correct === g.total).length,
+    bestScore: h.filter((g) => !isSurvival(g)).reduce((m, g) => Math.max(m, g.score), 0),
+    survivalBest: h.filter(isSurvival).reduce((m, g) => Math.max(m, g.correct), 0),
     themesPlayed: new Set(h.map((g) => g.themeId)).size,
   };
 }

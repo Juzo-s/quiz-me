@@ -7,8 +7,9 @@ vi.mock("@/lib/data", async () => {
   const bank = await import("./demo-bank");
   return {
     getThemeBySlug: async (slug: string) =>
-      slug === "culture-generale" ? { id: "th-culture", slug, modes: { solo: true } } : undefined,
+      slug === "culture-generale" ? { id: "th-culture", slug, modes: { solo: true, survival: true } } : undefined,
     getQuestionBank: async (id: string) => bank.getQuestionBank(id),
+    getQuestionsByIds: async (id: string, ids: string[]) => bank.getQuestionBank(id).filter((q) => ids.includes(q.id)),
   };
 });
 
@@ -71,5 +72,25 @@ describe("game service", () => {
     const summary = await service.summary(g.gameId, "user-a");
     expect(summary.progress).toEqual([{ kind: "qp", label: "Partie terminée", qp: 10 }]);
     errors.mockRestore();
+  });
+
+  it("plays a survival run until the lives are gone and records it once", async () => {
+    const { service, playerData, tick } = setup();
+    const g = await service.startSurvival("culture-generale", "user-a");
+    expect(g).toMatchObject({ mode: "survival", lives: 3 });
+    let finished = false;
+    let i = 0;
+    while (!finished) {
+      const { question } = await service.next(g.gameId, "user-a");
+      if (!question) break;
+      expect(JSON.stringify(question)).not.toContain("correct");
+      tick(2000);
+      const r = await service.answer(g.gameId, i++, null, "user-a"); // timeout = a life lost
+      finished = r.isLast;
+    }
+    expect(i).toBe(3);
+    expect(playerData.recordSoloResult).toHaveBeenCalledTimes(1);
+    const summary = await service.summary(g.gameId, "user-a");
+    expect(summary).toMatchObject({ mode: "survival", questionCount: 3, correctCount: 0, survival: { livesLeft: 0, exhausted: false } });
   });
 });

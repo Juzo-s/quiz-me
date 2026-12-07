@@ -66,5 +66,5 @@ Le client n'envoie jamais de score ni de temps. Une marge de latence de 750 ms e
 ## Limites connues
 
 - En mode démo, les parties vivent en mémoire (perdues au redémarrage) ; en mode base elles sont dans `matches`.
-- Pas encore de rate limiting sur l'API (prévu avec l'authentification).
+- Rate limiting : les compteurs partagés sont en base (`rate_limits`) ; les actions de jeu sont comptées dans la mémoire de chaque instance (moins strict sur plusieurs instances, mais sans requête en plus pendant une partie). Redis pourra reprendre ce rôle en phase 4.
 - La progression invité est déclarative côté navigateur ; elle n'alimentera aucun classement.

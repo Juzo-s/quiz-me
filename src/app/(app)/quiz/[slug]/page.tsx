@@ -124,8 +124,16 @@ async function ThemeContent({ params }: { params: PageProps<"/quiz/[slug]">["par
               <ModeCard
                 icon={Heart}
                 title="Survie"
-                text="Trois vies, des questions de plus en plus dures. Jusqu'où iras-tu ?"
-                action={<Button variant="secondary" className="w-full" disabled>Disponible en phase 3</Button>}
+                text={`${GAME_CONFIG.survival.lives} vies, des questions de plus en plus dures, jamais deux fois la même.`}
+                action={
+                  theme.modes.survival ? (
+                    <Button asChild variant="secondary" className="w-full">
+                      <Link href={`/play/${theme.slug}/survival`}><Heart /> Jouer</Link>
+                    </Button>
+                  ) : (
+                    <Button variant="secondary" className="w-full" disabled>Indisponible sur ce thème</Button>
+                  )
+                }
               />
             </div>
           </section>

@@ -1,17 +1,19 @@
 import "server-only";
-import { getQuestionBank, getThemeBySlug } from "@/lib/data";
+import { getQuestionBank, getQuestionsByIds, getThemeBySlug } from "@/lib/data";
 import { isDatabaseEnabled } from "@/lib/supabase/config";
 import { GAME_CONFIG } from "./config";
 import {
   createSoloSession,
+  createSurvivalSession,
   GameError,
   serveNext,
   submitAnswer,
   summarize,
+  upcomingQuestionIds,
   type SoloSession,
 } from "./engine";
 import { buildSoloResultPayload } from "./result-payload";
-import { selectQuestions } from "./select-questions";
+import { buildSurvivalQueue, selectQuestions } from "./select-questions";
 import type { ProgressEvent } from "@/lib/progression/missions";
 import { memorySessionStore, type SessionStore, type StoredGame } from "./session-store";
 
@@ -81,18 +83,59 @@ export function createGameService(deps: {
       return {
         gameId: session.id,
         themeId: theme.id,
+        mode: "solo" as const,
         questionCount: session.questions.length,
         timeLimitSeconds: session.timeLimitSeconds,
         countdownSeconds: cfg.countdownSeconds,
       };
     },
 
+    async startSurvival(themeSlug: string, userId: string | null, clientRecentlySeen: string[] = []) {
+      const theme = await getThemeBySlug(themeSlug);
+      if (!theme || !theme.modes.survival) throw new GameError("not_found", "Thème introuvable");
+      const cfg = GAME_CONFIG.survival;
+      const recentlySeen =
+        userId && playerData ? await playerData.recentQuestionIds(userId, theme.id, 64) : clientRecentlySeen.slice(0, 500);
+      const queue = buildSurvivalQueue(await getQuestionBank(theme.id), {
+        stages: cfg.stages,
+        recentlySeen: new Set(recentlySeen),
+        maxQuestions: cfg.maxQuestions,
+      });
+      if (queue.length === 0) throw new GameError("not_found", "Aucune question disponible");
+      const session = createSurvivalSession({
+        id: crypto.randomUUID(),
+        themeId: theme.id,
+        queue,
+        now: clock(),
+        lives: cfg.lives,
+        timeLimitSeconds: cfg.timeLimitSeconds,
+        readingDelayMs: cfg.readingDelayMs,
+      });
+      await store.create({ session, ownerId: userId });
+      return {
+        gameId: session.id,
+        themeId: theme.id,
+        mode: "survival" as const,
+        questionCount: queue.length,
+        lives: cfg.lives,
+        timeLimitSeconds: session.timeLimitSeconds,
+        countdownSeconds: cfg.countdownSeconds,
+      };
+    },
+
     async next(gameId: string, userId: string | null) {
+      // Survival loads its next questions before the atomic update (which must stay synchronous).
+      const peek = await store.get(gameId);
+      if (!peek) throw new GameError("not_found");
+      authorize(peek, userId);
+      const ids = upcomingQuestionIds(peek.session, 4);
+      const loaded = new Map(ids.length ? (await getQuestionsByIds(peek.session.themeId, ids)).map((q) => [q.id, q]) : []);
+
       let game: StoredGame | undefined;
       const question = await store.update(gameId, (g) => {
         authorize(g, userId);
         game = g;
-        return serveNext(g.session, clock());
+        return serveNext(g.session, clock(), { draw: (id) => loaded.get(id) });
       });
       if (game!.session.status === "finished") await record(game!);
       return { question, finished: game!.session.status === "finished" };

@@ -14,9 +14,11 @@ export type AdminAction =
   | "set_theme_level"
   | "grant_mastery"
   | "grant_frame"
-  | "revoke_frame";
+  | "revoke_frame"
+  | "view_players"
+  | "manage_questions";
 
-const NEEDS: Record<AdminAction, "moderate" | "manage_players" | "staff"> = {
+const NEEDS: Record<AdminAction, "moderate" | "manage_players" | "manage_content" | "staff" | "players_staff"> = {
   view_stats: "staff",
   rename: "moderate",
   ban: "moderate",
@@ -26,16 +28,20 @@ const NEEDS: Record<AdminAction, "moderate" | "manage_players" | "staff"> = {
   grant_mastery: "manage_players",
   grant_frame: "manage_players",
   revoke_frame: "manage_players",
+  view_players: "players_staff",
+  manage_questions: "manage_content",
 };
 
 /** Can open /admin at all. */
 export function isStaff(roles: readonly Role[]): boolean {
-  return can(roles, "moderate") || can(roles, "manage_players");
+  return can(roles, "moderate") || can(roles, "manage_players") || can(roles, "manage_content");
 }
 
 export function mayDo(roles: readonly Role[], action: AdminAction): boolean {
   const need = NEEDS[action];
-  return need === "staff" ? isStaff(roles) : can(roles, need);
+  if (need === "staff") return isStaff(roles);
+  if (need === "players_staff") return can(roles, "moderate") || can(roles, "manage_players");
+  return can(roles, need);
 }
 
 const SANCTIONS: readonly AdminAction[] = ["ban", "mute", "rename"];

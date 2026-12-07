@@ -10,7 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/admin/format";
-import { mayActOn, type AdminAction } from "@/lib/admin/permissions";
+import { mayActOn, mayDo, type AdminAction } from "@/lib/admin/permissions";
 import type { Staff } from "@/lib/admin/service.server";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { accountsEnabled } from "@/lib/auth/session";
@@ -33,7 +33,7 @@ async function PlayersContent({ searchParams }: { searchParams: PageProps<"/admi
   if (!accountsEnabled()) return <AccessDenied />;
   const admin = await import("@/lib/admin/service.server");
   const staff = await admin.getStaff();
-  if (!staff) return <AccessDenied />;
+  if (!staff || !mayDo(staff.roles, "view_players")) return <AccessDenied />;
   const sp = await searchParams;
   const id = typeof sp.id === "string" && UUID.test(sp.id) ? sp.id : null;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 30) : "";
